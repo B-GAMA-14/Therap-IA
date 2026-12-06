@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Centro Clínico — Therap-IA</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+/* ═══════════════════════════════
+   TEMA CLARO (default)
+═══════════════════════════════ */
+:root {
+  --pp:#7414b0; --ap:#9c27b0;
+  --bg:#f4eeff;
+  --surface:rgba(255,255,255,0.95);
+  --surface2:rgba(248,244,255,0.97);
+  --border:rgba(116,20,176,0.18);
+  --border2:rgba(116,20,176,0.10);
+  --text:#1e0a33; --text2:#5a3d80; --text3:#9e8ec4;
+  --red:#c62828; --yellow:#e65100; --green:#2e7d32;
+  --card:rgba(255,255,255,0.92);
+  --glow:rgba(116,20,176,0.14);
+  --input-bg:#f8f4ff;
+  --spinner-track:rgba(116,20,176,0.10);
+}
+/* ═══════════════════════════════
+   TEMA OSCURO
+═══════════════════════════════ */
+body.night {
+  --bg:#0d0d1a;
+  --surface:rgba(20,14,36,0.94);
+  --surface2:rgba(30,20,52,0.88);
+  --border:rgba(116,20,176,0.24);
+  --border2:rgba(116,20,176,0.13);
+  --text:#e8deff; --text2:#9e8ec4; --text3:#5e4a8a;
+  --red:#ff4d6d; --yellow:#ffd166; --green:#06d6a0;
+  --card:rgba(26,16,46,0.92);
+  --glow:rgba(116,20,176,0.38);
+  --input-bg:rgba(116,20,176,0.09);
+  --spinner-track:rgba(116,20,176,0.18);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .4s,color .4s}
+
+/* BG */
+#neural-bg{position:fixed;inset:0;z-index:0;pointer-events:none;transition:background .4s}
+body:not(.night) #neural-bg{background:radial-gradient(ellipse at 15% 20%,rgba(116,20,176,.06) 0%,transparent 55%),radial-gradient(ellipse at 85% 80%,rgba(180,100,220,.05) 0%,transparent 55%),#f4eeff}
+body.night #neural-bg{background:radial-gradient(ellipse at 15% 20%,rgba(116,20,176,.18) 0%,transparent 55%),radial-gradient(ellipse at 85% 80%,rgba(80,10,130,.14) 0%,transparent 55%),#0d0d1a}
+
+/* LAYOUT */
+.app{display:flex;height:100vh;position:relative;z-index:1}
+
+/* SIDEBAR */
+.sidebar{width:240px;min-width:240px;background:var(--surface);backdrop-filter:blur(20px);border-right:1px solid var(--border);display:flex;flex-direction:column;transition:background .4s,border-color .4s}
+.logo-area{padding:22px 20px 18px;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:12px}
+.logo-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--pp),#ce93d8);display:flex;align-items:center;justify-content:center;font-size:.9rem;color:#fff;box-shadow:0 4px 14px var(--glow);flex-shrink:0}
+.logo-text strong{font-family:'Space Grotesk',sans-serif;font-size:.92rem;color:var(--text);display:block}
+.logo-text span{font-size:.7rem;color:var(--text3)}
+.spec-profile{padding:14px 20px;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:10px}
+.spec-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#7414b0,#ce93d8);display:flex;align-items:center;justify-content:center;font-size:.88rem;font-weight:700;color:#fff;flex-shrink:0;border:2px solid var(--border)}
+.spec-info strong{font-size:.83rem;display:block;color:var(--text)}
+.spec-info span{font-size:.7rem;color:var(--text3)}
+.nav{padding:10px 0;flex:1;overflow-y:auto}
+.nav-item{padding:10px 20px;display:flex;align-items:center;gap:12px;cursor:pointer;font-size:.84rem;color:var(--text2);border-left:3px solid transparent;transition:all .2s;user-select:none}
+.nav-item:hover{background:rgba(116,20,176,.08);color:var(--text)}
+.nav-item.active{background:rgba(116,20,176,.12);border-left-color:var(--pp);color:var(--pp)}
+.nav-item i{width:18px;text-align:center;font-size:.86rem}
+.badge-count{margin-left:auto;background:var(--red);color:#fff;font-size:.62rem;font-weight:700;padding:2px 6px;border-radius:10px;min-width:18px;text-align:center}
+.badge-count.yellow{background:var(--yellow)}
+.sidebar-footer{padding:14px 20px;border-top:1px solid var(--border2);display:flex;flex-direction:column;gap:8px}
+.theme-toggle-btn{width:100%;padding:8px 14px;background:none;border:1px solid var(--border2);color:var(--text2);border-radius:10px;font-family:inherit;font-size:.79rem;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .22s}
+.theme-toggle-btn:hover{background:rgba(116,20,176,.08);color:var(--text)}
+.logout-btn{width:100%;padding:8px 14px;background:none;border:1px solid rgba(209,50,50,.25);color:var(--red);border-radius:10px;font-family:inherit;font-size:.79rem;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .22s}
+.logout-btn:hover{background:rgba(255,77,109,.08)}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.topbar{padding:16px 26px;border-bottom:1px solid var(--border2);background:var(--surface);backdrop-filter:blur(12px);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;transition:background .4s,border-color .4s}
+.topbar-title{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:600;color:var(--text)}
+.topbar-sub{font-size:.76rem;color:var(--text3);margin-top:2px}
+.topbar-actions{display:flex;gap:9px;align-items:center}
+.icon-btn{width:34px;height:34px;border-radius:9px;background:rgba(116,20,176,.09);border:1px solid var(--border);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.8rem;transition:all .2s}
+.icon-btn:hover{background:rgba(116,20,176,.18);color:var(--text)}
+
+/* VIEWS */
+.view{display:none;padding:22px 26px;flex:1}
+.view.active{display:block}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:22px}
+.stat-card{background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:17px 18px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s,background .4s}
+.stat-card:hover{border-color:var(--border);transform:translateY(-2px)}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--pp),#ce93d8)}
+.stat-icon{width:32px;height:32px;border-radius:9px;background:rgba(116,20,176,.12);display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--pp);margin-bottom:11px}
+.stat-num{font-family:'Space Grotesk',sans-serif;font-size:1.7rem;font-weight:700;color:var(--text);line-height:1}
+.stat-label{font-size:.72rem;color:var(--text3);margin-top:4px}
+
+.alerts-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.section-title{font-family:'Space Grotesk',sans-serif;font-size:.84rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.9px}
+.filter-tabs{display:flex;gap:5px}
+.filter-tab{padding:5px 11px;border-radius:8px;font-size:.73rem;cursor:pointer;border:1px solid var(--border2);background:none;color:var(--text3);transition:all .2s;font-family:inherit}
+.filter-tab.active,.filter-tab:hover{background:rgba(116,20,176,.12);color:var(--pp);border-color:var(--border)}
+
+/* PATIENT CARDS */
+.patients-list{display:flex;flex-direction:column;gap:9px}
+.patient-card{background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .22s;position:relative;overflow:hidden}
+.patient-card:hover{border-color:var(--border);transform:translateX(3px)}
+.patient-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.patient-card.red::before{background:var(--red)}
+.patient-card.yellow::before{background:var(--yellow)}
+.patient-card.green::before{background:var(--green)}
+.semaforo-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.semaforo-dot.red{background:var(--red);box-shadow:0 0 7px var(--red)}
+.semaforo-dot.yellow{background:var(--yellow);box-shadow:0 0 7px var(--yellow)}
+.semaforo-dot.green{background:var(--green);box-shadow:0 0 7px var(--green)}
+.patient-avatar{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,rgba(116,20,176,.2),rgba(206,147,216,.15));border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.88rem;font-weight:700;color:var(--pp);flex-shrink:0}
+.patient-info{flex:1;min-width:0}
+.patient-name{font-weight:600;font-size:.88rem;color:var(--text)}
+.patient-meta{font-size:.72rem;color:var(--text3);margin-top:2px}
+.patient-alert{font-size:.73rem;color:var(--text2);margin-top:3px}
+.patient-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.tag{padding:2px 7px;border-radius:6px;font-size:.66rem;font-weight:500}
+.tag.neutral{background:rgba(116,20,176,.1);color:var(--pp);border:1px solid rgba(116,20,176,.18)}
+.patient-stats{display:flex;gap:12px;align-items:center;flex-shrink:0}
+.mini-stat{text-align:center}
+.mini-stat span{display:block;font-family:'Space Grotesk',sans-serif;font-size:.82rem;font-weight:600;color:var(--text)}
+.mini-stat small{font-size:.6rem;color:var(--text3)}
+.chevron-btn{width:28px;height:28px;border-radius:7px;background:rgba(116,20,176,.09);border:1px solid var(--border2);color:var(--text3);display:flex;align-items:center;justify-content:center;font-size:.73rem;transition:all .2s}
+.patient-card:hover .chevron-btn{background:rgba(116,20,176,.18);color:var(--pp)}
+
+/* EXPEDIENTE */
+.exp-header{display:flex;align-items:center;gap:16px;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--border2)}
+.back-btn{background:rgba(116,20,176,.09);border:1px solid var(--border2);color:var(--text2);padding:7px 13px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:.78rem;display:flex;align-items:center;gap:6px;transition:all .2s}
+.back-btn:hover{background:rgba(116,20,176,.17);color:var(--text)}
+.exp-patient-name{font-family:'Space Grotesk',sans-serif;font-size:1.28rem;font-weight:700;color:var(--text)}
+.exp-patient-meta{font-size:.78rem;color:var(--text3);margin-top:3px}
+.exp-status-badge{padding:5px 12px;border-radius:9px;font-size:.75rem;font-weight:600}
+.exp-status-badge.red{background:rgba(198,40,40,.1);color:var(--red);border:1px solid rgba(198,40,40,.22)}
+.exp-status-badge.yellow{background:rgba(230,81,0,.1);color:var(--yellow);border:1px solid rgba(230,81,0,.22)}
+.exp-status-badge.green{background:rgba(46,125,50,.1);color:var(--green);border:1px solid rgba(46,125,50,.22)}
+
+/* AI BRIEFING */
+.ai-briefing{background:linear-gradient(135deg,rgba(116,20,176,.09),rgba(80,10,140,.05));border:1px solid rgba(116,20,176,.2);border-radius:15px;padding:18px 22px;margin-bottom:18px;position:relative;overflow:hidden;transition:background .4s}
+.ai-briefing::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(116,20,176,.4),transparent)}
+.ai-briefing-header{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.ai-pulse{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--pp),#ce93d8);display:flex;align-items:center;justify-content:center;font-size:.72rem;color:#fff;box-shadow:0 0 10px var(--glow);animation:pulsate 2s ease-in-out infinite}
+@keyframes pulsate{0%,100%{box-shadow:0 0 7px var(--glow)}50%{box-shadow:0 0 18px rgba(116,20,176,.45)}}
+.ai-briefing-title{font-family:'Space Grotesk',sans-serif;font-size:.85rem;font-weight:600;color:var(--pp)}
+.ai-briefing-sub{font-size:.7rem;color:var(--text3)}
+.ai-briefing-body{font-size:.83rem;color:var(--text2);line-height:1.7}
+.ai-keywords{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+.keyword-pill{padding:2px 9px;border-radius:7px;background:rgba(116,20,176,.1);border:1px solid var(--border);font-size:.7rem;color:var(--pp)}
+
+/* DATA CARDS */
+.data-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.data-grid.three{grid-template-columns:1fr 1fr 1fr}
+.data-card{background:var(--card);border:1px solid var(--border2);border-radius:13px;padding:18px;transition:background .4s,border-color .4s}
+.data-card-title{font-size:.72rem;text-transform:uppercase;letter-spacing:.7px;color:var(--text3);font-weight:600;margin-bottom:13px;display:flex;align-items:center;gap:7px}
+.data-card-title i{color:var(--pp)}
+.msg-stat-big{font-family:'Space Grotesk',sans-serif;font-size:2.6rem;font-weight:700;color:var(--text);line-height:1}
+.msg-stat-label{font-size:.78rem;color:var(--text3);margin-top:5px}
+.msg-progress{margin-top:13px}
+.msg-progress-label{display:flex;justify-content:space-between;font-size:.7rem;color:var(--text3);margin-bottom:4px}
+.progress-bar{height:4px;background:rgba(116,20,176,.1);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--pp),#ce93d8);transition:width 1s ease}
+.emotion-bars{display:flex;flex-direction:column;gap:7px}
+.emo-bar-row{display:flex;align-items:center;gap:7px}
+.emo-bar-label{font-size:.7rem;color:var(--text3);width:68px;flex-shrink:0}
+.emo-bar-track{flex:1;height:5px;background:rgba(116,20,176,.09);border-radius:3px;overflow:hidden}
+.emo-bar-fill{height:100%;border-radius:3px;transition:width 1.2s ease}
+.emo-bar-pct{font-size:.68rem;color:var(--text3);width:26px;text-align:right}
+.chart-wrap{position:relative;height:115px}
+canvas.emotion-chart{width:100%!important;height:115px!important}
+
+/* CITAS */
+.cita-item{padding:11px 13px;background:rgba(116,20,176,.05);border:1px solid var(--border2);border-radius:9px;margin-bottom:7px;display:flex;align-items:center;gap:11px;transition:background .4s}
+.cita-time{font-family:'Space Grotesk',sans-serif;font-size:.78rem;font-weight:600;color:var(--pp);white-space:nowrap}
+.cita-info{flex:1;font-size:.78rem;color:var(--text2)}
+.cita-info small{display:block;font-size:.68rem;color:var(--text3)}
+.cita-btn{padding:4px 11px;border-radius:7px;font-family:inherit;font-size:.72rem;cursor:pointer;border:none;transition:all .2s;font-weight:600}
+.cita-btn.accept{background:rgba(46,125,50,.12);color:var(--green);border:1px solid rgba(46,125,50,.25)}
+.cita-btn.accept:hover{background:rgba(46,125,50,.22)}
+.cita-btn.join{background:linear-gradient(135deg,var(--pp),var(--ap));color:#fff}
+.cita-btn.join:hover{opacity:.85}
+.cita-btn.reject{background:rgba(198,40,40,.1);color:var(--red);border:1px solid rgba(198,40,40,.2)}
+.cita-btn.reject:hover{background:rgba(198,40,40,.18)}
+
+/* CHAT LOG */
+.chat-log{max-height:220px;overflow-y:auto;padding-right:4px}
+.chat-log::-webkit-scrollbar{width:3px}
+.chat-log::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.log-msg{margin-bottom:7px;padding:7px 11px;border-radius:9px;font-size:.76rem;line-height:1.55}
+.log-msg.user{background:rgba(116,20,176,.09);border-left:2px solid var(--pp);color:var(--text2)}
+.log-msg.bot{background:rgba(206,147,216,.08);border-left:2px solid #ce93d8;color:var(--text2)}
+.log-msg .log-ts{font-size:.63rem;color:var(--text3);margin-bottom:3px}
+
+/* NOTAS */
+.soap-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note-box{display:flex;flex-direction:column;gap:7px}
+.note-box label{font-size:.72rem;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);font-weight:600}
+.note-box textarea{background:var(--input-bg);border:1px solid var(--border2);border-radius:9px;padding:11px 13px;color:var(--text);font-family:inherit;font-size:.81rem;resize:vertical;min-height:85px;outline:none;transition:border-color .2s,background .4s}
+.note-box textarea:focus{border-color:var(--border)}
+.note-box textarea::placeholder{color:var(--text3)}
+.ai-note-toggle{display:flex;align-items:center;gap:8px;padding:7px 13px;border-radius:8px;background:rgba(230,81,0,.07);border:1px solid rgba(230,81,0,.18);font-size:.73rem;color:var(--yellow);cursor:pointer;transition:all .2s}
+.ai-note-toggle input{accent-color:var(--yellow)}
+.save-btn{padding:9px 18px;border-radius:9px;background:linear-gradient(135deg,var(--pp),var(--ap));border:none;color:#fff;font-family:inherit;font-size:.81rem;cursor:pointer;font-weight:600;transition:opacity .2s;display:flex;align-items:center;gap:7px}
+.save-btn:hover{opacity:.87}
+.ai-assist-btn{padding:7px 13px;border-radius:8px;background:rgba(116,20,176,.1);border:1px solid var(--border);color:var(--pp);font-family:inherit;font-size:.73rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px}
+.ai-assist-btn:hover{background:rgba(116,20,176,.18)}
+
+/* ROLES */
+.user-row{background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:13px 17px;display:flex;align-items:center;gap:13px;margin-bottom:8px;transition:background .4s,border-color .4s}
+.user-avatar-sm{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,rgba(116,20,176,.25),rgba(206,147,216,.18));border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:var(--pp);flex-shrink:0}
+.user-row-info{flex:1;min-width:0}
+.user-row-name{font-size:.85rem;font-weight:600;color:var(--text)}
+.user-row-email{font-size:.7rem;color:var(--text3)}
+.user-row-uid{font-size:.61rem;color:var(--text3);font-family:monospace;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.role-select{padding:5px 10px;border-radius:8px;background:var(--input-bg);border:1px solid var(--border2);color:var(--text);font-family:inherit;font-size:.78rem;outline:none;cursor:pointer;transition:border-color .2s,background .4s}
+.role-select:focus{border-color:var(--border)}
+.role-save-btn{padding:5px 12px;border-radius:8px;background:linear-gradient(135deg,var(--pp),var(--ap));border:none;color:#fff;font-family:inherit;font-size:.73rem;cursor:pointer;font-weight:600;transition:opacity .2s;white-space:nowrap}
+.role-save-btn:hover{opacity:.85}
+.role-badge{padding:2px 8px;border-radius:6px;font-size:.64rem;font-weight:600;margin-left:6px;display:inline-block}
+.role-badge.cliente{background:rgba(116,20,176,.12);color:var(--pp)}
+.role-badge.especialista{background:rgba(46,125,50,.12);color:var(--green)}
+.role-badge.admin{background:rgba(198,40,40,.12);color:var(--red)}
+.roles-search{width:100%;padding:10px 14px;background:var(--input-bg);border:1px solid var(--border2);border-radius:10px;color:var(--text);font-family:inherit;font-size:.84rem;outline:none;margin-bottom:16px;transition:border-color .2s,background .4s}
+.roles-search:focus{border-color:var(--border)}
+.roles-search::placeholder{color:var(--text3)}
+.assign-select{padding:5px 10px;border-radius:8px;background:var(--input-bg);border:1px solid var(--border2);color:var(--text);font-family:inherit;font-size:.76rem;outline:none;cursor:pointer;max-width:140px;transition:border-color .2s}
+.assign-select:focus{border-color:var(--border)}
+.assign-btn{padding:5px 12px;border-radius:8px;background:rgba(46,125,50,.12);border:1px solid rgba(46,125,50,.25);color:var(--green);font-family:inherit;font-size:.73rem;cursor:pointer;font-weight:600;white-space:nowrap;transition:all .2s}
+.assign-btn:hover{background:rgba(46,125,50,.22)}
+
+/* MISC */
+.spinner-ring{width:28px;height:28px;border-radius:50%;border:3px solid var(--spinner-track);border-top-color:var(--pp);animation:spin .8s linear infinite;margin:20px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty-state{text-align:center;padding:36px 20px;color:var(--text3);font-size:.83rem}
+.empty-state i{font-size:2.2rem;display:block;margin-bottom:11px;opacity:.35}
+.toast{position:fixed;bottom:26px;right:26px;z-index:9999;padding:11px 18px;border-radius:11px;background:var(--surface2);border:1px solid var(--border);font-size:.8rem;color:var(--text);backdrop-filter:blur(12px);transform:translateY(70px);opacity:0;transition:all .32s cubic-bezier(.22,.9,.25,1.08);display:flex;align-items:center;gap:9px}
+.toast.show{transform:translateY(0);opacity:1}
+.modal-overlay{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.5);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .28s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:26px 30px;max-width:470px;width:90%;max-height:78vh;overflow-y:auto;position:relative;transform:scale(.93);transition:transform .28s,background .4s}
+.modal-overlay.open .modal-box{transform:scale(1)}
+.modal-box h3{font-family:'Space Grotesk',sans-serif;color:var(--pp);margin-bottom:14px}
+.modal-close{position:absolute;top:12px;right:15px;background:none;border:none;color:var(--text3);cursor:pointer;font-size:.95rem}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+@media (max-width:900px){.sidebar{display:none}.stats-grid{grid-template-columns:1fr 1fr}.data-grid,.data-grid.three{grid-template-columns:1fr}.soap-grid{grid-template-columns:1fr}}
+@media (max-width:500px){.stats-grid{grid-template-columns:1fr}.view{padding:14px}}
+  </style>
+</head>
+<body>
+<div id="neural-bg"></div>
+<div id="toast" class="toast"><i class="fas fa-check-circle" id="toast-icon"></i><span id="toast-msg"></span></div>
+
+<!-- MODAL SOAP -->
+<div id="modal-soap" class="modal-overlay" onclick="if(event.target===this)closeSoapModal()">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeSoapModal()"><i class="fas fa-times"></i></button>
+    <h3><i class="fas fa-robot" style="margin-right:8px"></i>Nota SOAP — IA</h3>
+    <div id="soap-ai-output" style="font-size:.83rem;color:var(--text2);line-height:1.8;white-space:pre-wrap">Generando...</div>
+    <button class="save-btn" style="margin-top:14px;width:100%;" onclick="applySoap()"><i class="fas fa-paste"></i> Aplicar a notas</button>
+  </div>
+</div>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo-area">
+      <div class="logo-icon"><i class="fas fa-brain"></i></div>
+      <div class="logo-text"><strong>Therap-IA</strong><span>Panel Clínico</span></div>
+    </div>
+    <div class="spec-profile">
+      <div class="spec-avatar" id="sb-avatar">👨‍⚕️</div>
+      <div class="spec-info"><strong id="sb-spec-name">Especialista</strong><span id="sb-spec-email">cargando...</span></div>
+    </div>
+    <nav class="nav">
+      <div class="nav-item active" onclick="showView('dashboard')" data-view="dashboard"><i class="fas fa-th-large"></i> Dashboard</div>
+      <div class="nav-item" onclick="showView('pacientes')" data-view="pacientes"><i class="fas fa-users"></i> Mis Pacientes<span class="badge-count" id="badge-alertas" style="display:none"></span></div>
+      <div class="nav-item" onclick="showView('citas')" data-view="citas"><i class="fas fa-video"></i> Videollamadas<span class="badge-count yellow" id="badge-citas" style="display:none"></span></div>
+      <div class="nav-item" onclick="showView('agregar-paciente')" data-view="agregar-paciente"><i class="fas fa-user-plus"></i> Agregar Paciente</div>
+      <div class="nav-item" onclick="showView('reportes')" data-view="reportes"><i class="fas fa-file-medical"></i> Reportes IA</div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="theme-toggle-btn" id="theme-btn" onclick="toggleTheme()"><i class="fas fa-moon"></i> Modo Oscuro</button>
+      <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbar-title">Centro de Mando Clínico</div>
+        <div class="topbar-sub"   id="topbar-sub">Estado general de tus pacientes</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" title="Actualizar datos" onclick="refreshAll()" id="btn-refresh" style="position:relative">
+          <i class="fas fa-sync-alt"></i>
+          <span id="live-dot" style="position:absolute;top:4px;right:4px;width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulsate 2s ease-in-out infinite;display:none"></span>
+        </button>
+        <button class="icon-btn" onclick="toggleTheme()" title="Cambiar tema"><i id="topbar-theme-icon" class="fas fa-moon"></i></button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-num" id="stat-total">—</div><div class="stat-label">Pacientes activos</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(198,40,40,.1);color:var(--red)"><i class="fas fa-exclamation-triangle"></i></div><div class="stat-num" id="stat-alertas" style="color:var(--red)">—</div><div class="stat-label">Alertas activas</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(230,81,0,.1);color:var(--yellow)"><i class="fas fa-clock"></i></div><div class="stat-num" id="stat-citas-hoy" style="color:var(--yellow)">—</div><div class="stat-label">Citas pendientes</div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(46,125,50,.1);color:var(--green)"><i class="fas fa-chart-line"></i></div><div class="stat-num" id="stat-progreso" style="color:var(--green)">—</div><div class="stat-label">Progreso estable</div></div>
+      </div>
+      <div class="alerts-header">
+        <div class="section-title"><i class="fas fa-circle-dot" style="margin-right:5px;color:var(--pp)"></i> Semáforo Emocional</div>
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="filterPacientes('all',this)">Todos</button>
+          <button class="filter-tab" style="color:var(--red)"    onclick="filterPacientes('red',this)">🔴 Crisis</button>
+          <button class="filter-tab" style="color:var(--yellow)" onclick="filterPacientes('yellow',this)">🟡 Riesgo</button>
+          <button class="filter-tab" style="color:var(--green)"  onclick="filterPacientes('green',this)">🟢 Estable</button>
+        </div>
+      </div>
+      <div class="patients-list" id="patients-list"><div class="spinner-ring"></div></div>
+    </div>
+
+    <!-- PACIENTES -->
+    <div class="view" id="view-pacientes">
+      <div class="alerts-header"><div class="section-title"><i class="fas fa-users" style="margin-right:5px;color:var(--pp)"></i> Todos mis Pacientes</div></div>
+      <div class="patients-list" id="patients-list-2"><div class="spinner-ring"></div></div>
+    </div>
+
+    <!-- EXPEDIENTE -->
+    <div class="view" id="view-expediente">
+      <div class="exp-header">
+        <button class="back-btn" onclick="volverLista()"><i class="fas fa-arrow-left"></i> Volver</button>
+        <div style="flex:1"><div class="exp-patient-name" id="exp-nombre">—</div><div class="exp-patient-meta" id="exp-meta">—</div></div>
+        <div class="exp-status-badge green" id="exp-badge">—</div>
+      </div>
+      <div class="ai-briefing">
+        <div class="ai-briefing-header">
+          <div class="ai-pulse"><i class="fas fa-robot"></i></div>
+          <div><div class="ai-briefing-title">Briefing Pre-Sesión — Therap-IA</div><div class="ai-briefing-sub">Resumen ejecutivo generado automáticamente</div></div>
+        </div>
+        <div class="ai-briefing-body" id="ai-briefing-text">Analizando historial...</div>
+        <div class="ai-keywords" id="ai-keywords"></div>
+      </div>
+      <div class="data-grid three">
+        <div class="data-card">
+          <div class="data-card-title"><i class="fas fa-comments"></i> Actividad con IA</div>
+          <div class="msg-stat-big" id="exp-total-msgs">—</div>
+          <div class="msg-stat-label">mensajes totales</div>
+          <div class="msg-progress"><div class="msg-progress-label"><span>Progreso</span><span id="exp-msgs-week">—</span></div><div class="progress-bar"><div class="progress-fill" id="exp-msgs-bar" style="width:0%"></div></div></div>
+        </div>
+        <div class="data-card"><div class="data-card-title"><i class="fas fa-heartbeat"></i> Mapa Emocional</div><div class="emotion-bars" id="emotion-bars"><div class="spinner-ring" style="width:20px;height:20px;border-width:2px;margin:8px auto"></div></div></div>
+        <div class="data-card"><div class="data-card-title"><i class="fas fa-clock"></i> Última Sesión</div><div id="exp-last-info" style="font-size:.83rem;color:var(--text2);line-height:1.8"><div class="spinner-ring" style="width:20px;height:20px;border-width:2px;margin:8px auto"></div></div></div>
+      </div>
+      <div class="data-card" style="margin-bottom:16px"><div class="data-card-title"><i class="fas fa-chart-line"></i> Recorrido Emocional (últimas 7 sesiones)</div><div class="chart-wrap"><canvas id="emotion-chart-canvas"></canvas></div></div>
+      <div class="data-grid">
+        <div class="data-card"><div class="data-card-title"><i class="fas fa-video"></i> Videollamadas</div><div id="exp-citas-list"><div class="spinner-ring" style="width:20px;height:20px;border-width:2px;margin:8px auto"></div></div></div>
+        <div class="data-card"><div class="data-card-title"><i class="fas fa-history"></i> Últimos Mensajes</div><div class="chat-log" id="exp-chat-log"><div class="spinner-ring" style="width:20px;height:20px;border-width:2px;margin:8px auto"></div></div></div>
+      </div>
+
+      <!-- RESUMEN IA DE LA CONVERSACIÓN -->
+      <div class="ai-briefing" style="margin-top:16px;margin-bottom:0" id="chat-summary-card">
+        <div class="ai-briefing-header" style="justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="ai-pulse"><i class="fas fa-comments"></i></div>
+            <div>
+              <div class="ai-briefing-title">Resumen de Conversación con IA</div>
+              <div class="ai-briefing-sub">Análisis automático de la plática del paciente con Therap-IA</div>
+            </div>
+          </div>
+          <button class="ai-assist-btn" onclick="regenerarResumenChat()" id="btn-regen-chat" style="flex-shrink:0">
+            <i class="fas fa-sync-alt"></i> Regenerar
+          </button>
+        </div>
+        <div id="chat-summary-text" class="ai-briefing-body" style="min-height:52px;display:flex;align-items:center">
+          <span style="color:var(--text3);font-style:italic;font-size:.8rem"><i class="fas fa-spinner fa-spin" style="margin-right:6px"></i>Generando resumen...</span>
+        </div>
+        <div id="chat-summary-meta" style="display:flex;gap:14px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border2);font-size:.72rem;color:var(--text3)"></div>
+      </div>
+
+      <div class="data-card" style="margin-top:16px">
+        <div class="data-card-title" style="margin-bottom:16px"><i class="fas fa-file-medical-alt"></i> Notas Clínicas (SOAP)<button class="ai-assist-btn" style="margin-left:auto" onclick="generarSoapIA()"><i class="fas fa-magic"></i> IA genera borrador</button></div>
+        <div class="soap-grid" style="margin-bottom:11px">
+          <div class="note-box"><label>S — Subjetivo</label><textarea id="soap-s" placeholder="Lo que el paciente reporta..."></textarea></div>
+          <div class="note-box"><label>O — Objetivo</label><textarea id="soap-o" placeholder="Observaciones objetivas..."></textarea></div>
+          <div class="note-box"><label>A — Análisis</label><textarea id="soap-a" placeholder="Tu interpretación clínica..."></textarea></div>
+          <div class="note-box"><label>P — Plan</label><textarea id="soap-p" placeholder="Plan de tratamiento..."></textarea></div>
+        </div>
+        <div class="note-box" style="margin-bottom:11px"><label>Instrucción especial para Therap-IA</label><textarea id="nota-ia" style="min-height:58px" placeholder='Ej: "Sé más firme sobre la rutina de sueño"'></textarea></div>
+        <label class="ai-note-toggle"><input type="checkbox" id="chk-instruccion"> Marcar como instrucción activa (ajusta el System Prompt del paciente)</label>
+        <div style="display:flex;gap:9px;margin-top:13px;flex-wrap:wrap">
+          <button class="save-btn" onclick="guardarNotas()"><i class="fas fa-save"></i> Guardar Notas</button>
+          <button class="ai-assist-btn" onclick="showToast('Reporte PDF requiere el script Python generar_reporte_clinico.py')"><i class="fas fa-file-pdf"></i> Generar PDF</button>
+          <button class="ai-assist-btn" onclick="diagnosticarFirestore()" title="Abre F12 → Consola para ver resultado" style="border-color:rgba(230,81,0,.3);color:var(--yellow)"><i class="fas fa-stethoscope"></i> Diagnosticar Firestore</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AGREGAR PACIENTE -->
+    <div class="view" id="view-agregar-paciente">
+      <div class="section-title" style="margin-bottom:18px"><i class="fas fa-user-plus" style="margin-right:7px;color:var(--pp)"></i> Agregar Paciente por ID</div>
+
+      <!-- Tarjeta principal de agregar por ID -->
+      <div style="background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:24px;max-width:520px;margin-bottom:22px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+          <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--pp),#ce93d8);display:flex;align-items:center;justify-content:center;font-size:.85rem;color:#fff;flex-shrink:0"><i class="fas fa-id-badge"></i></div>
+          <div>
+            <div style="font-size:.9rem;font-weight:700;color:var(--text)">Conectar paciente por ID</div>
+            <div style="font-size:.73rem;color:var(--text3)">El paciente encuentra su ID en: App → Mi Perfil → ID de Paciente</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:9px;align-items:center;margin-bottom:14px">
+          <input id="input-patient-id" type="text" placeholder="Ej: NT-ABC-1234" maxlength="12"
+            style="flex:1;padding:11px 15px;border-radius:10px;border:1.5px solid var(--border2);background:var(--input-bg);color:var(--text);font-family:monospace;font-size:.95rem;outline:none;letter-spacing:1px;transition:border-color .2s"
+            oninput="this.value=this.value.toUpperCase()"
+            onfocus="this.style.borderColor='var(--pp)'" onblur="this.style.borderColor='var(--border2)'"
+            onkeydown="if(event.key==='Enter')buscarPacientePorId()">
+          <button onclick="buscarPacientePorId()" style="padding:11px 18px;background:linear-gradient(135deg,var(--pp),var(--ap));border:none;border-radius:10px;color:#fff;font-family:inherit;font-size:.84rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:opacity .2s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
+            <i class="fas fa-search"></i> Buscar
+          </button>
+        </div>
+        <!-- Preview del paciente encontrado -->
+        <div id="patient-preview" style="display:none;padding:14px;background:rgba(116,20,176,.06);border:1.5px solid rgba(116,20,176,.22);border-radius:11px;margin-bottom:12px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div id="prev-avatar" style="width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,rgba(116,20,176,.2),rgba(206,147,216,.15));border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.95rem;font-weight:700;color:var(--pp);flex-shrink:0">—</div>
+            <div style="flex:1">
+              <div id="prev-nombre" style="font-weight:700;font-size:.9rem;color:var(--text)">—</div>
+              <div id="prev-email" style="font-size:.72rem;color:var(--text3)">—</div>
+              <div id="prev-id-badge" style="font-size:.7rem;font-family:monospace;color:var(--pp);margin-top:2px">—</div>
+            </div>
+            <button id="btn-conectar" onclick="conectarPaciente()" style="padding:8px 16px;background:rgba(46,125,50,.12);border:1.5px solid rgba(46,125,50,.3);border-radius:9px;color:var(--green);font-family:inherit;font-size:.79rem;font-weight:700;cursor:pointer;transition:all .2s" onmouseover="this.style.background='rgba(46,125,50,.22)'" onmouseout="this.style.background='rgba(46,125,50,.12)'">
+              <i class="fas fa-link"></i> Conectar
+            </button>
+          </div>
+        </div>
+        <div id="patient-search-msg" style="font-size:.78rem;color:var(--text3);min-height:20px"></div>
+      </div>
+
+      <!-- Agendar cita directa -->
+      <div style="background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:24px;max-width:520px;margin-bottom:22px">
+        <div style="font-size:.84rem;font-weight:700;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:8px"><i class="fas fa-calendar-plus" style="color:var(--pp)"></i> Agendar Cita con Paciente</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <label style="font-size:.69rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">PACIENTE</label>
+            <select id="cita-nv-paciente" style="padding:8px 11px;border-radius:9px;border:1.5px solid var(--border2);background:var(--input-bg);color:var(--text);font-family:inherit;font-size:.81rem;outline:none">
+              <option value="">Seleccionar...</option>
+            </select>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <label style="font-size:.69rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">TIPO</label>
+            <select id="cita-nv-tipo" style="padding:8px 11px;border-radius:9px;border:1.5px solid var(--border2);background:var(--input-bg);color:var(--text);font-family:inherit;font-size:.81rem;outline:none">
+              <option>Sesión individual</option>
+              <option>Evaluación inicial</option>
+              <option>Seguimiento emocional</option>
+              <option>Crisis / Urgente</option>
+            </select>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <label style="font-size:.69rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">FECHA</label>
+            <input type="date" id="cita-nv-fecha" style="padding:8px 11px;border-radius:9px;border:1.5px solid var(--border2);background:var(--input-bg);color:var(--text);font-family:inherit;font-size:.81rem;outline:none">
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <label style="font-size:.69rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">HORA</label>
+            <select id="cita-nv-hora" style="padding:8px 11px;border-radius:9px;border:1.5px solid var(--border2);background:var(--input-bg);color:var(--text);font-family:inherit;font-size:.81rem;outline:none">
+              <option>09:00 AM</option><option>10:00 AM</option><option>11:00 AM</option>
+              <option>12:00 PM</option><option>02:00 PM</option><option>03:00 PM</option>
+              <option>04:00 PM</option><option>05:00 PM</option><option>06:00 PM</option>
+            </select>
+          </div>
+          <div style="grid-column:span 2;display:flex;flex-direction:column;gap:4px">
+            <label style="font-size:.69rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">MOTIVO</label>
+            <textarea id="cita-nv-motivo" rows="2" placeholder="Describe brevemente el objetivo de la cita..." style="padding:8px 11px;border-radius:9px;border:1.5px solid var(--border2);background:var(--input-bg);color:var(--text);font-family:inherit;font-size:.81rem;outline:none;resize:none"></textarea>
+          </div>
+        </div>
+        <button onclick="agendarCitaNueva()" style="padding:10px 22px;background:linear-gradient(135deg,var(--pp),var(--ap));border:none;border-radius:10px;color:#fff;font-family:inherit;font-size:.84rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;transition:opacity .2s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
+          <i class="fas fa-calendar-check"></i> Confirmar Cita
+        </button>
+      </div>
+    </div>
+
+    <!-- CITAS -->
+    <div class="view" id="view-citas">
+      <div class="section-title" style="margin-bottom:16px"><i class="fas fa-calendar-alt" style="margin-right:5px;color:var(--pp)"></i> Videollamadas Pendientes</div>
+      <div id="global-citas-list"><div class="spinner-ring"></div></div>
+    </div>
+
+
+        <!-- REPORTES -->
+    <div class="view" id="view-reportes">
+      <div class="section-title" style="margin-bottom:16px"><i class="fas fa-file-medical" style="margin-right:5px;color:var(--pp)"></i> Reportes Emocionales de Sesión</div>
+      <div class="ai-briefing" style="margin-bottom:18px">
+        <div class="ai-briefing-header"><div class="ai-pulse"><i class="fas fa-heartbeat"></i></div><div><div class="ai-briefing-title">Reportes Generados desde el Paciente</div><div class="ai-briefing-sub">El paciente puede enviar su reporte al hacer clic en 📤 Reporte en la app</div></div></div>
+        <div class="ai-briefing-body">Selecciona un paciente para ver sus reportes de sesión con datos de microexpresiones, emociones detectadas y alertas clínicas en tiempo real.</div>
+      </div>
+      <div style="margin-bottom:14px">
+        <select id="sel-paciente-reporte" style="padding:8px 14px;background:var(--input-bg);border:1px solid var(--border2);border-radius:10px;color:var(--text);font-family:inherit;font-size:.83rem;outline:none;width:100%;max-width:340px" onchange="cargarReportesSesion(this.value)">
+          <option value="">— Selecciona un paciente —</option>
+        </select>
+      </div>
+      <div id="reportes-sesion-list" style="display:flex;flex-direction:column;gap:10px"></div>
+      <div id="reportes-list" style="margin-top:18px"><div class="spinner-ring"></div></div>
+    </div>
+  </main>
+</div>
+
+<!-- FIREBASE + LÓGICA -->
+<script type="module">
+import { initializeApp }  from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, query, where, getDocs,
+         doc, getDoc, setDoc, updateDoc, Timestamp }
+         from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signOut }
+         from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey:"AIzaSyAghTs4AzMmngpKF5ppe-3dgQWttU4-lbc",
+  authDomain:"therapia-6dfdc.firebaseapp.com",
+  projectId:"therapia-6dfdc",
+  storageBucket:"therapia-6dfdc.firebasestorage.app",
+  messagingSenderId:"84812514267",
+  appId:"1:84812514267:web:ed161634689dc2bf8a5dfe"
+};
+
+const app  = initializeApp(firebaseConfig);
+const db   = getFirestore(app);
+const auth = getAuth(app);
+
+const API = "http://127.0.0.1:8000"; // backend FastAPI
+const GPT_API_KEY = "TU_API_KEY_DE_OPENAI"; // 🔑 Reemplaza con tu API Key de OpenAI
+
+let especialistaUID = null;
+let especialistaDoc = null;
+let allPacientes    = [];
+let todosUsuarios   = [];
+let currentPaciente = null;
+let emoChartInst    = null;
+
+/* AUTH */
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { window.location.href = 'login.html'; return; }
+  especialistaUID = user.uid;
+  try {
+    const snap = await getDoc(doc(db,"usuarios",user.uid));
+    if (snap.exists()) {
+      especialistaDoc = snap.data();
+      if (especialistaDoc.rol !== 'especialista' && especialistaDoc.rol !== 'admin') {
+        alert("Acceso denegado: tu cuenta no tiene rol de especialista.");
+        await signOut(auth);
+        window.location.href = 'login.html';
+        return;
+      }
+      document.getElementById('sb-spec-name').textContent  = especialistaDoc.nombre || user.displayName || 'Especialista';
+      document.getElementById('sb-spec-email').textContent = especialistaDoc.email  || user.email || '';
+      const ini = (especialistaDoc.nombre||'E').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+      document.getElementById('sb-avatar').textContent = ini;
+    }
+  } catch(e) { console.error("Error perfil:",e); }
+  await cargarTodo();
+  cargarTodosUsuarios();
+  iniciarAutoRefresh(); // refrescar datos automáticamente
+});
+
+/* CARGAR PACIENTES */
+async function cargarTodo() {
+  try {
+    // Pacientes asignados a este especialista
+    // Campo en Firestore: especialistaId == uid del especialista
+    const q = query(collection(db,"usuarios"),where("rol","==","cliente"),where("especialistaId","==",especialistaUID));
+    const snap = await getDocs(q);
+    allPacientes = [];
+    snap.forEach(d => allPacientes.push({id:d.id,...d.data()}));
+    for (const p of allPacientes) await enriquecerPaciente(p);
+    renderDashboard();
+    renderLista('patients-list');
+    renderLista('patients-list-2');
+    renderGlobalCitas();
+    renderReportes();
+  } catch(e) {
+    console.error("cargarTodo:",e);
+    showToast('Error al cargar datos','⚠️');
+  }
+}
+
+async function enriquecerPaciente(p) {
+  // ── 1. Reporte clínico (keywords, emociones, historial) ──────────────────
+  try {
+    const rs = await getDoc(doc(db,"reportes_clinicos",p.id));
+    if (rs.exists()) {
+      const r = rs.data();
+      p.reporte=r; p.keywords=r.keywords||[];
+      p.resumen=r.resumen||''; p.bienestar=r.bienestar||75;
+      p.emociones=r.emociones||{}; p.historico=r.historico_bienestar||[];
+      // Semáforo del reporte como base, pero se puede sobreescribir con datos reales de mensajes
+      p.semaforoReporte = r.semaforo||'green';
+    } else {
+      p.keywords=[];p.resumen='';p.bienestar=75;
+      p.emociones={Neutro:60,Feliz:20,Ansioso:20};p.historico=[];
+      p.semaforoReporte = null;
+    }
+  } catch(_){ p.keywords=[];p.bienestar=75;p.emociones={};p.historico=[];p.semaforoReporte=null; }
+
+  // ── 2. Mensajes reales desde Firestore: chats/{uid}/mensajes ────────────
+  try {
+    let msgDocs = [];
+    try {
+      const snap = await getDocs(collection(db, "chats", p.id, "mensajes"));
+      snap.forEach(d => msgDocs.push(d.data()));
+    } catch(_){}
+
+    p.totalMsgs = msgDocs.length;
+    p.ultimoMsg = null;
+
+    msgDocs.forEach(d => {
+      if (!p.ultimoMsg || (d.timestamp?.seconds||0) > (p.ultimoMsg?.seconds||0))
+        p.ultimoMsg = d.timestamp;
+    });
+
+    // Recalcular semáforo SIEMPRE basado en actividad real
+    const ahora = Date.now()/1000;
+    let crisis = false;
+    msgDocs.forEach(d => {
+      if ((d.timestamp?.seconds||0) > ahora-86400 && d.rol==='user') {
+        const t = (d.texto||'').toLowerCase();
+        if (['suicid','morir','no quiero vivir','crisis','no puedo más'].some(w=>t.includes(w))) crisis=true;
+      }
+    });
+
+    if (crisis) {
+      p.semaforo = 'red';
+    } else if (!p.ultimoMsg || p.ultimoMsg.seconds < ahora-432000) {
+      // Sin actividad en 5 días → yellow, a menos que el reporte diga crisis
+      p.semaforo = p.semaforoReporte==='red' ? 'red' : 'yellow';
+    } else {
+      // Hay actividad reciente → usar semáforo del reporte o green
+      p.semaforo = p.semaforoReporte || 'green';
+    }
+
+  } catch(e){ p.totalMsgs=0; p.ultimoMsg=null; p.semaforo=p.semaforoReporte||'green'; }
+
+  try {
+    const cq=query(collection(db,"citas"),where("pacienteId","==",p.id));
+    const cs=await getDocs(cq);
+    p.citas=[]; cs.forEach(c=>p.citas.push({id:c.id,...c.data()}));
+    p.citasPendientes=p.citas.filter(c=>c.estado==='pendiente').length;
+  } catch(_){ p.citas=[];p.citasPendientes=0; }
+}
+
+function renderDashboard(){
+  poblarSelectorPacientes();
+  document.getElementById('stat-total').textContent    = allPacientes.length;
+  document.getElementById('stat-alertas').textContent  = allPacientes.filter(p=>p.semaforo==='red').length;
+  document.getElementById('stat-citas-hoy').textContent= allPacientes.reduce((a,p)=>a+(p.citasPendientes||0),0);
+  document.getElementById('stat-progreso').textContent  = allPacientes.filter(p=>p.semaforo==='green').length;
+  const ba=allPacientes.filter(p=>p.semaforo==='red').length;
+  const bc=allPacientes.reduce((a,p)=>a+(p.citasPendientes||0),0);
+  const baBadge=document.getElementById('badge-alertas');
+  const bcBadge=document.getElementById('badge-citas');
+  baBadge.textContent=ba; baBadge.style.display=ba?'':'none';
+  bcBadge.textContent=bc; bcBadge.style.display=bc?'':'none';
+}
+
+function renderLista(cid,filtro='all'){
+  const cont=document.getElementById(cid); if(!cont) return;
+  let lista=allPacientes;
+  if(filtro!=='all') lista=lista.filter(p=>p.semaforo===filtro);
+  lista=[...lista].sort((a,b)=>({red:0,yellow:1,green:2}[a.semaforo]||2)-({red:0,yellow:1,green:2}[b.semaforo]||2));
+  if(!lista.length){cont.innerHTML=`<div class="empty-state"><i class="fas fa-user-slash"></i>Sin pacientes en esta categoría.</div>`;return;}
+  const sl={red:'⚠️ Crisis detectada',yellow:'⏳ Sin actividad reciente',green:'✅ Progreso estable'};
+  cont.innerHTML=lista.map(p=>{
+    const ini=(p.nombre||'P').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const ul=p.ultimoMsg?new Date(p.ultimoMsg.seconds*1000).toLocaleDateString('es-MX',{day:'2-digit',month:'short'}):'Sin actividad';
+    const tags=(p.keywords||[]).slice(0,3).map(k=>`<span class="tag neutral">${k}</span>`).join('');
+    return `<div class="patient-card ${p.semaforo}" onclick="verExpediente('${p.id}')">
+      <div class="semaforo-dot ${p.semaforo}"></div>
+      <div class="patient-avatar">${ini}</div>
+      <div class="patient-info">
+        <div class="patient-name">${p.nombre||'Paciente'}</div>
+        <div class="patient-meta">${p.email||''} · ${ul}</div>
+        <div class="patient-alert">${sl[p.semaforo]}</div>
+        <div class="patient-tags">${tags}</div>
+      </div>
+      <div class="patient-stats">
+        <div class="mini-stat"><span>${p.totalMsgs||0}</span><small>msgs</small></div>
+        <div class="mini-stat"><span>${p.bienestar||'—'}%</span><small>bienestar</small></div>
+      </div>
+      <div class="chevron-btn"><i class="fas fa-chevron-right"></i></div>
+    </div>`;
+  }).join('');
+}
+
+window.filterPacientes=(f,btn)=>{
+  document.querySelectorAll('.filter-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); renderLista('patients-list',f);
+};
+
+window.verExpediente=async(pid)=>{
+  currentPaciente=allPacientes.find(p=>p.id===pid); if(!currentPaciente) return;
+  showView('expediente');
+  const p=currentPaciente;
+  document.getElementById('exp-nombre').textContent=p.nombre||'Paciente';
+  document.getElementById('exp-meta').textContent=`${p.email||''} · ${p.totalMsgs||0} mensajes totales`;
+  const badge=document.getElementById('exp-badge');
+  const bl={red:'⚠️ Crisis',yellow:'⏳ Riesgo abandono',green:'✅ Estable'};
+  badge.textContent=bl[p.semaforo]||'—'; badge.className=`exp-status-badge ${p.semaforo}`;
+  document.getElementById('exp-total-msgs').textContent=p.totalMsgs||0;
+  document.getElementById('exp-msgs-week').textContent='—';
+  document.getElementById('exp-msgs-bar').style.width=Math.min((p.totalMsgs||0)/2,100)+'%';
+  const ul=p.ultimoMsg?new Date(p.ultimoMsg.seconds*1000).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'}):'No registrada';
+  document.getElementById('exp-last-info').innerHTML=`
+    <div><b>Última sesión:</b> ${ul}</div>
+    <div style="margin-top:5px"><b>Bienestar IA:</b> <span style="color:${p.bienestar>70?'var(--green)':p.bienestar>40?'var(--yellow)':'var(--red)'}"><b>${p.bienestar||'—'}%</b></span></div>
+    <div style="margin-top:5px"><b>Especialista:</b> ${especialistaDoc?.nombre||'—'}</div>`;
+  renderEmocionBars(p.emociones||{});
+  renderChart(p.historico||[],p.bienestar||75);
+  renderExpCitas(p.citas||[]);
+  await cargarChatLog(pid);
+  try{
+    const ns=await getDoc(doc(db,"notas_clinicas",pid));
+    if(ns.exists()){
+      const n=ns.data();
+      document.getElementById('soap-s').value=n.soap_s||'';
+      document.getElementById('soap-o').value=n.soap_o||'';
+      document.getElementById('soap-a').value=n.soap_a||'';
+      document.getElementById('soap-p').value=n.soap_p||'';
+      document.getElementById('nota-ia').value=n.nota_ia||'';
+      document.getElementById('chk-instruccion').checked=!!n.instruccion_activa;
+    } else ['soap-s','soap-o','soap-a','soap-p','nota-ia'].forEach(id=>document.getElementById(id).value='');
+  } catch(_){}
+  document.getElementById('ai-briefing-text').textContent='Generando análisis...';
+  document.getElementById('ai-keywords').innerHTML='';
+  generarBriefingIA(p);
+};
+
+async function generarBriefingIA(p){
+  try{
+    const resp = await fetch(API + '/especialista/briefing', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        nombre: p.nombre,
+        semaforo: p.semaforo,
+        total_msgs: p.totalMsgs||0,
+        keywords: p.keywords||[],
+        emociones: p.emociones||{},
+        bienestar: p.bienestar||75,
+        resumen: p.resumen||''
+      })
+    });
+    const data = await resp.json();
+    document.getElementById('ai-briefing-text').textContent = data.briefing || 'Sin datos suficientes.';
+    document.getElementById('ai-keywords').innerHTML = (p.keywords||[]).map(k=>`<span class="keyword-pill">${k}</span>`).join('')||'<span class="keyword-pill">Sin keywords</span>';
+  } catch(e){
+    document.getElementById('ai-briefing-text').textContent = 'Backend no disponible. Inicia uvicorn.';
+    console.warn('[Briefing]', e.message);
+  }
+}
+
+function renderEmocionBars(emociones){
+  const col={Feliz:'#2e7d32',Triste:'#1565c0',Ansioso:'#e65100',Enojado:'#c62828',Neutro:'#7414b0',Sorprendido:'#00838f',Incómodo:'#6a1b9a'};
+  const total=Object.values(emociones).reduce((a,b)=>a+b,0)||1;
+  document.getElementById('emotion-bars').innerHTML=Object.entries(emociones).map(([e,v])=>{
+    const pct=Math.round((v/total)*100);
+    return `<div class="emo-bar-row"><div class="emo-bar-label">${e}</div><div class="emo-bar-track"><div class="emo-bar-fill" style="width:${pct}%;background:${col[e]||'var(--pp)'}"></div></div><div class="emo-bar-pct">${pct}%</div></div>`;
+  }).join('')||'<div style="font-size:.74rem;color:var(--text3)">Sin datos</div>';
+}
+
+function renderChart(historico,bienestar){
+  const canvas=document.getElementById('emotion-chart-canvas'); if(!canvas) return;
+  if(emoChartInst){emoChartInst.destroy();emoChartInst=null;}
+  const data7=historico.length>=7?historico.slice(-7):[...Array(7-historico.length).fill(null),...historico];
+  if(data7.every(v=>v===null)) data7[6]=bienestar;
+  const labels=['Ses.1','Ses.2','Ses.3','Ses.4','Ses.5','Ses.6','Hoy'];
+  const build=()=>{
+    emoChartInst=new Chart(canvas,{
+      type:'line',
+      data:{labels,datasets:[{label:'Bienestar (%)',data:data7,
+        borderColor:'#7414b0',backgroundColor:'rgba(116,20,176,0.09)',
+        borderWidth:2,fill:true,tension:.4,
+        pointBackgroundColor:'#7414b0',pointBorderColor:'#ce93d8',pointRadius:4,spanGaps:true}]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false}},
+        scales:{y:{min:0,max:100,grid:{color:'rgba(116,20,176,0.07)'},ticks:{color:'#9e8ec4',font:{size:10}}},
+                x:{grid:{color:'rgba(116,20,176,0.07)'},ticks:{color:'#9e8ec4',font:{size:10}}}}}
+    });
+  };
+  if(typeof Chart==='undefined'){
+    const s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js';
+    s.onload=build; document.head.appendChild(s);
+  } else build();
+}
+
+function renderExpCitas(citas){
+  const cont=document.getElementById('exp-citas-list');
+  if(!citas.length){cont.innerHTML=`<div class="empty-state"><i class="fas fa-calendar-times"></i>Sin citas programadas</div>`;return;}
+  cont.innerHTML=citas.map(c=>{
+    const fecha=c.fecha?.seconds?new Date(c.fecha.seconds*1000).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'}):(c.fechaTexto||'Por confirmar');
+    const isPend=c.estado==='pendiente',isAcep=c.estado==='aceptada';
+    return `<div class="cita-item">
+      <div class="cita-time"><i class="fas fa-clock" style="margin-right:3px"></i>${fecha}</div>
+      <div class="cita-info">${c.motivo||'Sesión de seguimiento'}<small>Estado: <b>${c.estado||'pendiente'}</b></small></div>
+      ${isPend?`<button class="cita-btn accept" onclick="aceptarCita('${c.id}')">Aceptar</button><button class="cita-btn reject" onclick="rechazarCita('${c.id}')">✕</button>`:''}
+      ${isAcep?`<button class="cita-btn join" onclick="unirseVideoLlamada('${c.id}')"><i class="fas fa-video"></i> Entrar</button>`:''}
+    </div>`;
+  }).join('');
+}
+
+async function cargarChatLog(pid){
+  const cont=document.getElementById('exp-chat-log');
+  try{
+    // Ruta correcta: chats/{uid}/mensajes (guardada por el backend /guardar-mensaje)
+    let todosmsgs = [];
+    const snap = await getDocs(collection(db, "chats", pid, "mensajes"));
+    snap.forEach(d => todosmsgs.push(d.data()));
+    // Guardar en caché para el resumen de IA
+    _chatMsgsCache = todosmsgs;
+    const msgs=[...todosmsgs].sort((a,b)=>(b.timestamp?.seconds||0)-(a.timestamp?.seconds||0)).slice(0,14);
+    if(!msgs.length){
+      cont.innerHTML=`<div class="empty-state"><i class="fas fa-comment-slash"></i>Sin mensajes</div>`;
+      generarResumenChat([]); return;
+    }
+    cont.innerHTML=msgs.map(m=>{
+      const ts=m.timestamp?.seconds?new Date(m.timestamp.seconds*1000).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}):'';
+      const esU=m.rol==='user';
+      return `<div class="log-msg ${esU?'user':'bot'}"><div class="log-ts">${esU?'👤 Paciente':'🤖 Therap-IA'} · ${ts}</div>${(m.texto||'').slice(0,130)}${(m.texto||'').length>130?'…':''}</div>`;
+    }).join('');
+    generarResumenChat(todosmsgs);
+  } catch(_){
+    cont.innerHTML=`<div style="font-size:.74rem;color:var(--text3)">Error al cargar</div>`;
+    generarResumenChat([]);
+  }
+}
+
+/* ═══ RESUMEN IA DE CONVERSACIÓN ═══ */
+let _chatMsgsCache = [];
+
+async function generarResumenChat(msgs) {
+  const txtEl  = document.getElementById('chat-summary-text');
+  const metaEl = document.getElementById('chat-summary-meta');
+  txtEl.innerHTML = '<span style="color:var(--text3);font-style:italic;font-size:.8rem"><i class="fas fa-spinner fa-spin" style="margin-right:6px"></i>Generando resumen...</span>';
+  metaEl.innerHTML = '';
+
+  if (!msgs || !msgs.length) {
+    txtEl.textContent = 'Este paciente aún no ha tenido conversaciones con Therap-IA.';
+    return;
+  }
+
+  // Preparar transcripción corta (máx 40 mensajes más recientes)
+  const slice = [...msgs].sort((a,b)=>(a.timestamp?.seconds||0)-(b.timestamp?.seconds||0)).slice(-40);
+  const transcripcion = slice.map(m => {
+    const rol = m.rol === 'user' ? 'Paciente' : 'Therap-IA';
+    return `${rol}: ${(m.texto||'').slice(0,300)}`;
+  }).join('\n');
+
+  const totalMsgs  = msgs.length;
+  const userMsgs   = msgs.filter(m=>m.rol==='user').length;
+  const botMsgs    = msgs.filter(m=>m.rol!=='user').length;
+  const primerMsg  = msgs.reduce((a,b)=>((a.timestamp?.seconds||Infinity)<(b.timestamp?.seconds||Infinity)?a:b), msgs[0]);
+  const ultimoMsg  = msgs.reduce((a,b)=>((a.timestamp?.seconds||0)>(b.timestamp?.seconds||0)?a:b), msgs[0]);
+
+  // Intentar primero el backend FastAPI
+  try {
+    const resp = await fetch(API + '/especialista/resumen-chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ nombre: currentPaciente?.nombre||'el paciente', transcripcion, total_msgs: totalMsgs })
+    });
+    if (resp.ok) {
+      const data = await resp.json();
+      mostrarResumenChat(data.resumen, totalMsgs, userMsgs, botMsgs, primerMsg, ultimoMsg);
+      return;
+    }
+  } catch(_) { /* backend no disponible, usar Claude directo */ }
+
+  // Fallback: llamar GPT directamente
+  try {
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${GPT_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        max_tokens: 1000,
+        messages: [
+          {
+            role: "system",
+            content: `Eres un asistente clínico de salud mental. Tu tarea es leer la conversación entre un paciente y el chatbot terapéutico Therap-IA, y generar un resumen breve (3-5 oraciones) para el especialista clínico.
+El resumen debe incluir:
+1. Los principales temas o preocupaciones que expresó el paciente
+2. El tono emocional general observado
+3. Cualquier señal de alerta o avance importante
+Responde en español, en prosa, de manera profesional pero concisa. No incluyas saludos ni introducciones.`
+          },
+          {
+            role: "user",
+            content: `Paciente: ${currentPaciente?.nombre||'Desconocido'}\nTotal de mensajes: ${totalMsgs}\n\nTranscripción (últimos mensajes):\n${transcripcion}\n\nGenera el resumen clínico de esta conversación.`
+          }
+        ]
+      })
+    });
+    const data = await response.json();
+    const resumen = data.choices?.[0]?.message?.content || 'No se pudo generar el resumen.';
+    mostrarResumenChat(resumen, totalMsgs, userMsgs, botMsgs, primerMsg, ultimoMsg);
+  } catch(e) {
+    document.getElementById('chat-summary-text').textContent = 'No se pudo generar el resumen. Verifica la conexión o la API key.';
+  }
+}
+
+function mostrarResumenChat(resumen, totalMsgs, userMsgs, botMsgs, primerMsg, ultimoMsg) {
+  const txtEl  = document.getElementById('chat-summary-text');
+  const metaEl = document.getElementById('chat-summary-meta');
+  txtEl.textContent = resumen;
+  const fmt = (ts) => ts?.seconds ? new Date(ts.seconds*1000).toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+  metaEl.innerHTML = `
+    <span><i class="fas fa-comment-dots" style="margin-right:4px;color:var(--pp)"></i>${totalMsgs} mensajes totales</span>
+    <span><i class="fas fa-user" style="margin-right:4px;color:var(--pp)"></i>${userMsgs} del paciente</span>
+    <span><i class="fas fa-robot" style="margin-right:4px;color:var(--pp)"></i>${botMsgs} de Therap-IA</span>
+    <span><i class="fas fa-calendar-day" style="margin-right:4px;color:var(--pp)"></i>Primera sesión: ${fmt(primerMsg?.timestamp)}</span>
+    <span><i class="fas fa-clock" style="margin-right:4px;color:var(--pp)"></i>Última sesión: ${fmt(ultimoMsg?.timestamp)}</span>
+  `;
+}
+
+window.regenerarResumenChat = () => generarResumenChat(_chatMsgsCache);
+
+// ── DIAGNÓSTICO FIRESTORE ────────────────────────────────────────────────────
+window.diagnosticarFirestore = async () => {
+  if (!currentPaciente) { showToast('Abre un expediente primero','⚠️'); return; }
+  const pid = currentPaciente.id;
+  showToast('Ejecutando diagnóstico... revisa la consola (F12)','⚠️');
+  const rutas = [
+    ["chats", pid, "mensajes"],
+    ["chats", pid, "messages"],
+    ["mensajes", pid, "chat"],
+    ["usuarios", pid, "mensajes"],
+    ["usuarios", pid, "chats"],
+    ["sessions", pid, "messages"],
+    ["conversaciones", pid, "mensajes"],
+    ["chats", pid, "historial"],
+  ];
+  console.group(`🔍 Diagnóstico Firestore — UID: ${pid}`);
+  let encontrado = false;
+  for (const partes of rutas) {
+    try {
+      const snap = await getDocs(collection(db, ...partes));
+      const ruta = partes.join('/');
+      if (snap.size > 0) {
+        console.log(`✅ ENCONTRADO en: ${ruta} → ${snap.size} documentos`);
+        console.log('  Primer doc:', snap.docs[0]?.data());
+        encontrado = true;
+        showToast(`✅ Mensajes en: ${ruta} (${snap.size} docs)`, '✅');
+      } else {
+        console.log(`⬜ Vacío: ${ruta}`);
+      }
+    } catch(e) {
+      console.log(`❌ Error en ${partes.join('/')}: ${e.message}`);
+    }
+  }
+  if (!encontrado) {
+    console.warn('⚠️ No se encontraron mensajes en ninguna ruta. Verifica el UID del paciente en Firestore.');
+    showToast('Sin mensajes en ninguna ruta conocida','⚠️');
+  }
+  console.groupEnd();
+};
+
+function renderGlobalCitas(){
+  const cont=document.getElementById('global-citas-list'); if(!cont) return;
+  const pend=allPacientes.flatMap(p=>(p.citas||[]).filter(c=>c.estado==='pendiente'||c.estado==='aceptada').map(c=>({...c,pN:p.nombre,pI:p.id})));
+  if(!pend.length){cont.innerHTML=`<div class="empty-state"><i class="fas fa-calendar-check"></i>No hay citas pendientes</div>`;return;}
+  cont.innerHTML=pend.map(c=>{
+    const fecha=c.fecha?.seconds?new Date(c.fecha.seconds*1000).toLocaleString('es-MX',{dateStyle:'full',timeStyle:'short'}):(c.fechaTexto||'Por confirmar');
+    return `<div class="cita-item" style="margin-bottom:9px">
+      <div class="cita-time">${fecha}</div>
+      <div class="cita-info"><b>${c.pN}</b><small>${c.motivo||'Sesión'} · <b>${c.estado}</b></small></div>
+      ${c.estado==='pendiente'?`<button class="cita-btn accept" onclick="aceptarCita('${c.id}')">✓</button><button class="cita-btn reject" onclick="rechazarCita('${c.id}')">✕</button>`:
+       `<button class="cita-btn join" onclick="unirseVideoLlamada('${c.id}')"><i class="fas fa-video"></i> Entrar</button>`}
+    </div>`;
+  }).join('');
+}
+
+window.aceptarCita=async(id)=>{
+  try{await updateDoc(doc(db,"citas",id),{estado:'aceptada'});showToast('Cita aceptada ✓');refreshAll();}
+  catch(e){showToast('Error: '+e.message,'⚠️');}
+};
+window.rechazarCita=async(id)=>{
+  if(!confirm('¿Rechazar esta cita?'))return;
+  try{await updateDoc(doc(db,"citas",id),{estado:'rechazada'});showToast('Cita rechazada');refreshAll();}
+  catch(e){showToast('Error: '+e.message,'⚠️');}
+};
+window.unirseVideoLlamada=(id)=>window.open(`https://meet.jit.si/therapia-${id}`,'_blank');
+
+window.guardarNotas=async()=>{
+  if(!currentPaciente) return;
+  const data={soap_s:document.getElementById('soap-s').value,soap_o:document.getElementById('soap-o').value,soap_a:document.getElementById('soap-a').value,soap_p:document.getElementById('soap-p').value,nota_ia:document.getElementById('nota-ia').value,instruccion_activa:document.getElementById('chk-instruccion').checked,especialistaId:especialistaUID,updated:Timestamp.now()};
+  try{
+    await setDoc(doc(db,"notas_clinicas",currentPaciente.id),data,{merge:true});
+    if(data.instruccion_activa&&data.nota_ia) await updateDoc(doc(db,"usuarios",currentPaciente.id),{instruccion_especialista:data.nota_ia,instruccion_updated:Timestamp.now()});
+    showToast('Notas guardadas y sincronizadas ✓');
+  } catch(e){showToast('Error: '+e.message,'⚠️');}
+};
+
+window.generarSoapIA=async()=>{
+  if(!currentPaciente) return;
+  const p=currentPaciente;
+  document.getElementById('soap-ai-output').textContent='Escribiendo borrador SOAP...';
+  document.getElementById('modal-soap').classList.add('open');
+  try{
+    const resp = await fetch(API + '/especialista/soap', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        nombre: p.nombre,
+        emociones: p.emociones||{},
+        bienestar: p.bienestar||75,
+        keywords: p.keywords||[],
+        soap_s_previo: document.getElementById('soap-s').value
+      })
+    });
+    const data = await resp.json();
+    document.getElementById('soap-ai-output').textContent = data.soap || 'No disponible.';
+  } catch(e){
+    document.getElementById('soap-ai-output').textContent = 'Backend no disponible. Inicia uvicorn.';
+  }
+};
+window.applySoap=()=>{
+  const t=document.getElementById('soap-ai-output').textContent;
+  const m=(re)=>{const x=t.match(re);return x?x[1].trim():'';};
+  document.getElementById('soap-s').value=m(/S[^:]*:(.*?)(?=\nO[^:]*:|$)/s);
+  document.getElementById('soap-o').value=m(/O[^:]*:(.*?)(?=\nA[^:]*:|$)/s);
+  document.getElementById('soap-a').value=m(/A[^:]*:(.*?)(?=\nP[^:]*:|$)/s);
+  document.getElementById('soap-p').value=m(/P[^:]*:(.*?)$/s);
+  closeSoapModal(); showToast('Notas SOAP aplicadas ✓');
+};
+window.closeSoapModal=()=>document.getElementById('modal-soap').classList.remove('open');
+
+/* ═══ GESTIÓN DE ROLES ═══ */
+window.cargarTodosUsuarios=async()=>{
+  const rolesList = document.getElementById('roles-list');
+  if (!rolesList) return; // La vista de gestión de roles no está montada en este panel
+  rolesList.innerHTML='<div class="spinner-ring"></div>';
+  try{
+    const snap=await getDocs(collection(db,"usuarios"));
+    todosUsuarios=[];
+    snap.forEach(d=>todosUsuarios.push({id:d.id,...d.data()}));
+    // Ordenar: sin rol / cliente primero, luego especialistas, luego admin
+    todosUsuarios.sort((a,b)=>{
+      const ord={cliente:0,especialista:1};
+      return (ord[a.rol]??0)-(ord[b.rol]??0);
+    });
+    renderRolesList(todosUsuarios);
+  } catch(e){
+    document.getElementById('roles-list').innerHTML=`<div class="empty-state"><i class="fas fa-exclamation-triangle"></i>Error al cargar usuarios:<br>${e.message}<br><small>Verifica las reglas de seguridad de Firestore.</small></div>`;
+  }
+};
+
+function renderRolesList(usuarios){
+  const cont=document.getElementById('roles-list');
+  if(!usuarios.length){cont.innerHTML=`<div class="empty-state"><i class="fas fa-users-slash"></i>Sin usuarios encontrados.</div>`;return;}
+  const rb=(rol)=>`<span class="role-badge ${rol||'cliente'}">${rol||'cliente'}</span>`;
+  cont.innerHTML=usuarios.map(u=>{
+    const ini=(u.nombre||u.email||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    // Para clientes: mostrar selector de especialista asignado
+    const esCliente = (u.rol || 'cliente') === 'cliente';
+    const especialistas = todosUsuarios.filter(x => x.rol === 'especialista');
+    const assignBlock = esCliente ? `
+      <select class="assign-select" id="asgn-${u.id}" title="Asignar especialista">
+        <option value="">Sin especialista</option>
+        ${especialistas.map(e => `<option value="${e.id}" ${u.especialistaId === e.id ? 'selected' : ''}>${e.nombre||e.email||e.id}</option>`).join('')}
+      </select>
+      <button class="assign-btn" onclick="asignarEspecialista('${u.id}')"><i class="fas fa-user-md"></i> Asignar</button>` : '';
+
+    return `<div class="user-row" id="row-${u.id}">
+      <div class="user-avatar-sm">${ini}</div>
+      <div class="user-row-info">
+        <div class="user-row-name">${u.nombre||'Sin nombre'} ${rb(u.rol)}</div>
+        <div class="user-row-email">${u.email||'—'}</div>
+        <div class="user-row-uid" id="uid-assigned-${u.id}">${u.especialistaId ? '🔗 '+( todosUsuarios.find(x=>x.id===u.especialistaId)?.nombre||'Esp. asignado') : ''}</div>
+      </div>
+      ${assignBlock}
+      <select class="role-select" id="sel-${u.id}">
+        <option value="cliente"      ${u.rol==='cliente'?'selected':''}>👤 cliente</option>
+        <option value="especialista" ${u.rol==='especialista'?'selected':''}>👨‍⚕️ especialista</option>
+        <option value="admin"        ${u.rol==='admin'?'selected':''}>🛡️ admin</option>
+      </select>
+      <button class="role-save-btn" onclick="guardarRol('${u.id}')"><i class="fas fa-save"></i> Guardar</button>
+    </div>`;
+  }).join('');
+}
+
+window.guardarRol=async(uid)=>{
+  const nuevoRol=document.getElementById(`sel-${uid}`)?.value; if(!nuevoRol) return;
+  try{
+    await updateDoc(doc(db,"usuarios",uid),{rol:nuevoRol});
+    const u=todosUsuarios.find(x=>x.id===uid); if(u) u.rol=nuevoRol;
+    const row=document.getElementById(`row-${uid}`);
+    if(row){const b=row.querySelector('.role-badge');if(b){b.className=`role-badge ${nuevoRol}`;b.textContent=nuevoRol;}}
+    showToast(`Rol actualizado → ${nuevoRol} ✓`);
+  } catch(e){showToast('Error al guardar rol: '+e.message,'⚠️');}
+};
+
+window.asignarEspecialista=async(pacienteId)=>{
+  const espId = document.getElementById(`asgn-${pacienteId}`)?.value;
+  try {
+    const updates = { especialistaId: espId || null };
+    await updateDoc(doc(db,'usuarios',pacienteId), updates);
+    const u = todosUsuarios.find(x=>x.id===pacienteId);
+    if (u) u.especialistaId = espId || null;
+    const labelEl = document.getElementById(`uid-assigned-${pacienteId}`);
+    if (labelEl) {
+      const espNombre = espId ? (todosUsuarios.find(x=>x.id===espId)?.nombre || 'Especialista') : '';
+      labelEl.textContent = espId ? '🔗 '+espNombre : '';
+    }
+    showToast(espId ? `Paciente asignado a ${todosUsuarios.find(x=>x.id===espId)?.nombre||'Especialista'} ✓` : 'Asignación removida ✓');
+  } catch(e){ showToast('Error: '+e.message,'⚠️'); }
+};
+
+window.filtrarUsuarios=()=>{
+  const q=document.getElementById('roles-search').value.toLowerCase();
+  renderRolesList(todosUsuarios.filter(u=>(u.nombre||'').toLowerCase().includes(q)||(u.email||'').toLowerCase().includes(q)));
+};
+
+function renderReportes(){
+  const cont=document.getElementById('reportes-list'); if(!cont) return;
+  const conR=allPacientes.filter(p=>p.reporte);
+  if(!conR.length){cont.innerHTML=`<div class="empty-state"><i class="fas fa-file-medical"></i>Sin reportes generados aún.<br><small>El script Python corre automáticamente cada 24h.</small></div>`;return;}
+  cont.innerHTML=conR.map(p=>`<div class="patient-card ${p.semaforo}" style="margin-bottom:9px;cursor:default">
+    <div class="semaforo-dot ${p.semaforo}"></div>
+    <div class="patient-info">
+      <div class="patient-name">${p.nombre}</div>
+      <div class="patient-meta">${p.reporte?.fecha_reporte||'Hoy'}</div>
+      <div class="patient-alert" style="font-size:.75rem">${(p.resumen||'').slice(0,100)}...</div>
+    </div>
+    <button class="ai-assist-btn" onclick="verExpediente('${p.id}')"><i class="fas fa-eye"></i> Ver</button>
+  </div>`).join('');
+}
+
+window.showView=(v)=>{
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  document.getElementById(`view-${v}`)?.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.view===v));
+  const t={dashboard:['Centro de Mando Clínico','Estado general de tus pacientes'],
+    pacientes:['Mis Pacientes','Pacientes asignados a ti'],
+    expediente:['Expediente Clínico','Análisis detallado del paciente'],
+    citas:['Videollamadas','Citas pendientes y aceptadas'],
+    'agregar-paciente':['Agregar Paciente','Conecta un paciente por su ID único o agenda una cita'],
+    reportes:['Reportes IA','Reportes clínicos generados automáticamente']};
+  if(v === 'agregar-paciente') poblarSelectoresCitas();
+  if(t[v]){document.getElementById('topbar-title').textContent=t[v][0];document.getElementById('topbar-sub').textContent=t[v][1];}
+};
+window.volverLista=()=>showView('dashboard');
+window.refreshAll=async()=>{showToast('Actualizando...');await cargarTodo();cargarTodosUsuarios();};
+window.logout=async()=>{await signOut(auth);window.location.href='login.html';};
+
+// ══ REPORTES DE SESIÓN ══════════════════════════════
+async function poblarSelectorPacientes() {
+  const sel = document.getElementById('sel-paciente-reporte');
+  if (!sel || !allPacientes.length) return;
+  sel.innerHTML = '<option value="">— Selecciona un paciente —</option>' +
+    allPacientes.map(p => `<option value="${p.id}">${p.nombre||'Paciente'}</option>`).join('');
+}
+
+window.cargarReportesSesion = async (uid) => {
+  const cont = document.getElementById('reportes-sesion-list');
+  if (!uid) { cont.innerHTML = ''; return; }
+  cont.innerHTML = '<div class="spinner-ring"></div>';
+  try {
+    const paciente = allPacientes.find(p => p.id === uid);
+    const snap = await getDocs(collection(db, 'reportes_sesion', uid, 'sesiones'));
+    let sesiones = [];
+    snap.forEach(d => sesiones.push({id: d.id, ...d.data()}));
+    sesiones.sort((a,b) => new Date(b.fecha) - new Date(a.fecha));
+    if (!sesiones.length) {
+      cont.innerHTML = '<div class="empty-state"><i class="fas fa-file-slash"></i>Sin reportes de sesión aún.</div>';
+      return;
+    }
+    const EMO_MAP = {felicidad:'😊',tristeza:'😢',ira:'😠',miedo:'😨',asco:'🤢',sorpresa:'😲',neutral:'😐'};
+    const RIESGO_COLOR = {bajo:'var(--green)', medio:'var(--yellow)', alto:'var(--red)'};
+    const RIESGO_BG    = {bajo:'rgba(46,125,50,.08)', medio:'rgba(230,81,0,.08)', alto:'rgba(198,40,40,.08)'};
+
+    // Renderizar cards base primero (sin análisis IA)
+    cont.innerHTML = sesiones.map((s, i) => {
+      const fecha = new Date(s.fecha).toLocaleString('es-MX', {dateStyle:'medium', timeStyle:'short'});
+      const alertaColor = s.alertas_clinicas?.length ? '#f57c00' : '#2e7d32';
+      const alertaText  = s.alertas_clinicas?.length ? s.alertas_clinicas.join(' · ') : 'Sin alertas clínicas';
+      const emoEmoji    = EMO_MAP[s.emocion_principal] || '😐';
+      const sup  = ((s.supresion_promedio||0)*100).toFixed(0);
+      const entr = ((s.entropia_promedio||0)*100).toFixed(0);
+
+      // Distribución emociones en mini-barras
+      const distHtml = s.distribucion_emociones
+        ? Object.entries(s.distribucion_emociones)
+            .sort((a,b) => b[1]-a[1]).slice(0,5)
+            .map(([e,v]) => `
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+                <div style="font-size:.68rem;color:var(--text3);width:70px;flex-shrink:0">${EMO_MAP[e]||'•'} ${e}</div>
+                <div style="flex:1;height:4px;background:rgba(116,20,176,.1);border-radius:2px;overflow:hidden">
+                  <div style="height:100%;width:${Math.round(v)}%;background:var(--pp);border-radius:2px"></div>
+                </div>
+                <div style="font-size:.65rem;color:var(--text3);width:28px;text-align:right">${Math.round(v)}%</div>
+              </div>`)
+            .join('')
+        : '<div style="font-size:.72rem;color:var(--text3)">Sin datos de distribución</div>';
+
+      return `
+      <div class="patient-card ${s.alertas_clinicas?.length?'yellow':'green'}"
+           style="cursor:default;flex-direction:column;align-items:flex-start;gap:10px;padding:16px 18px"
+           id="reporte-card-${i}">
+
+        <!-- Header -->
+        <div style="display:flex;justify-content:space-between;width:100%;align-items:center">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="font-size:1.4rem">${emoEmoji}</div>
+            <div>
+              <div style="font-weight:700;font-size:.9rem;color:var(--text)">
+                ${(s.emocion_principal||'neutral').charAt(0).toUpperCase()+(s.emocion_principal||'neutral').slice(1)}
+              </div>
+              <div style="font-size:.7rem;color:var(--text3)">${fecha}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span style="font-size:.7rem;background:rgba(116,20,176,.1);color:var(--pp);padding:2px 8px;border-radius:6px;border:1px solid var(--border2)">
+              📊 ${s.lecturas_totales||0} lecturas
+            </span>
+          </div>
+        </div>
+
+        <!-- Métricas -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%">
+          <div style="background:rgba(116,20,176,.06);border-radius:8px;padding:8px 10px;text-align:center">
+            <div style="font-size:.72rem;color:var(--text3);margin-bottom:2px">Supresión</div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:${parseInt(sup)>40?'var(--yellow)':'var(--text)'}">${sup}%</div>
+          </div>
+          <div style="background:rgba(116,20,176,.06);border-radius:8px;padding:8px 10px;text-align:center">
+            <div style="font-size:.72rem;color:var(--text3);margin-bottom:2px">Entropía</div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:${parseInt(entr)>60?'var(--yellow)':'var(--text)'}">${entr}%</div>
+          </div>
+          <div style="background:rgba(${s.alertas_clinicas?.length?'230,81,0':'46,125,50'},.08);border-radius:8px;padding:8px 10px;text-align:center">
+            <div style="font-size:.72rem;color:var(--text3);margin-bottom:2px">Alertas</div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;color:${s.alertas_clinicas?.length?'var(--yellow)':'var(--green)'}">
+              ${s.alertas_clinicas?.length||0}
+            </div>
+          </div>
+        </div>
+
+        <!-- Distribución emocional -->
+        <div style="width:100%;background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:10px 12px">
+          <div style="font-size:.69rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:7px">
+            <i class="fas fa-chart-bar" style="margin-right:4px;color:var(--pp)"></i>Distribución Emocional
+          </div>
+          ${distHtml}
+        </div>
+
+        <!-- Alertas -->
+        <div style="font-size:.72rem;color:${alertaColor};border:1px solid ${alertaColor}33;padding:5px 10px;border-radius:7px;background:${alertaColor}11;width:100%">
+          <i class="fas fa-${s.alertas_clinicas?.length?'exclamation-triangle':'check-circle'}" style="margin-right:4px"></i>${alertaText}
+        </div>
+
+        <!-- Resumen conversación -->
+        ${s.resumen_conversacion ? `
+        <div style="width:100%;background:rgba(116,20,176,.04);border:1px solid var(--border2);border-radius:9px;padding:10px 12px">
+          <div style="font-size:.69rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px">
+            <i class="fas fa-comments" style="margin-right:4px;color:var(--pp)"></i>Resumen de Conversación
+          </div>
+          <div style="font-size:.76rem;color:var(--text2);line-height:1.6">${s.resumen_conversacion.slice(0,350)}${s.resumen_conversacion.length>350?'…':''}</div>
+        </div>` : ''}
+
+        <!-- Análisis IA GPT — se carga async -->
+        <div id="ai-analisis-${i}" style="width:100%">
+          <div style="display:flex;align-items:center;gap:6px;padding:8px 0">
+            <div class="spinner-ring" style="width:16px;height:16px;border-width:2px;margin:0"></div>
+            <span style="font-size:.72rem;color:var(--text3)">Generando análisis clínico con IA…</span>
+          </div>
+        </div>
+
+      </div>`;
+    }).join('');
+
+    // Cargar análisis IA para cada sesión en paralelo
+    sesiones.forEach((s, i) => {
+      const nombre = paciente?.nombre || 'Paciente';
+      fetch(API + '/especialista/analizar-reporte', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          nombre,
+          fecha: new Date(s.fecha).toLocaleString('es-MX'),
+          emocion_principal: s.emocion_principal || 'neutral',
+          distribucion_emociones: s.distribucion_emociones || {},
+          supresion_promedio: s.supresion_promedio || 0,
+          entropia_promedio: s.entropia_promedio || 0,
+          alertas_clinicas: s.alertas_clinicas || [],
+          lecturas_totales: s.lecturas_totales || 0,
+          resumen_conversacion: s.resumen_conversacion || '',
+          ultima_voz: s.ultima_voz || ''
+        })
+      })
+      .then(r => r.json())
+      .then(data => {
+        const el = document.getElementById(`ai-analisis-${i}`);
+        if (!el) return;
+        const a = data.analisis;
+        if (!a) { el.innerHTML = ''; return; }
+        const rc = RIESGO_COLOR[a.riesgo] || 'var(--text2)';
+        const rb = RIESGO_BG[a.riesgo]    || 'rgba(116,20,176,.06)';
+        el.innerHTML = `
+          <div style="background:linear-gradient(135deg,rgba(116,20,176,.07),rgba(80,10,140,.04));border:1px solid rgba(116,20,176,.18);border-radius:11px;padding:13px 15px;position:relative;overflow:hidden">
+            <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(116,20,176,.3),transparent)"></div>
+            <div style="display:flex;align-items:center;gap:7px;margin-bottom:10px">
+              <div style="width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,var(--pp),#ce93d8);display:flex;align-items:center;justify-content:center;font-size:.6rem;color:#fff">🤖</div>
+              <div style="font-size:.75rem;font-weight:700;color:var(--pp)">Análisis Clínico — GPT</div>
+              <div style="margin-left:auto;padding:2px 8px;border-radius:6px;background:${rb};color:${rc};font-size:.65rem;font-weight:700;border:1px solid ${rc}33">
+                Riesgo ${(a.riesgo||'bajo').toUpperCase()}
+              </div>
+            </div>
+            <div style="font-size:.77rem;color:var(--text2);line-height:1.7;margin-bottom:10px">${a.interpretacion||''}</div>
+            ${a.patrones?.length ? `
+            <div style="margin-bottom:10px">
+              <div style="font-size:.67rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px">📈 Patrones detectados</div>
+              ${a.patrones.map(p=>`<div style="font-size:.73rem;color:var(--text2);padding:3px 0;border-bottom:1px solid var(--border2)">• ${p}</div>`).join('')}
+            </div>` : ''}
+            ${a.consejos?.length ? `
+            <div style="margin-bottom:10px">
+              <div style="font-size:.67rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px">💡 Consejos para el especialista</div>
+              ${a.consejos.map(c=>`<div style="font-size:.73rem;color:var(--text2);padding:3px 0;border-bottom:1px solid var(--border2)">→ ${c}</div>`).join('')}
+            </div>` : ''}
+            ${a.seguimiento ? `
+            <div style="background:rgba(116,20,176,.07);border-radius:7px;padding:7px 10px;margin-top:4px">
+              <div style="font-size:.67rem;font-weight:700;color:var(--pp);margin-bottom:3px">📅 Próxima sesión</div>
+              <div style="font-size:.73rem;color:var(--text2)">${a.seguimiento}</div>
+            </div>` : ''}
+          </div>`;
+      })
+      .catch(() => {
+        const el = document.getElementById(`ai-analisis-${i}`);
+        if (el) el.innerHTML = `<div style="font-size:.72rem;color:var(--text3);padding:4px 0">⚠️ Análisis IA no disponible (backend offline)</div>`;
+      });
+    });
+
+  } catch(e) {
+    cont.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i>Error: ${e.message}</div>`;
+  }
+};
+
+// ══ AGREGAR PACIENTE POR ID ═══════════════════════
+let _pacienteEncontrado = null;
+
+window.buscarPacientePorId = async () => {
+  const rawId = document.getElementById('input-patient-id').value.trim().toUpperCase();
+  const msgEl = document.getElementById('patient-search-msg');
+  const preview = document.getElementById('patient-preview');
+  preview.style.display = 'none';
+  _pacienteEncontrado = null;
+  if (!rawId) { msgEl.textContent = 'Ingresa el ID del paciente.'; return; }
+  msgEl.textContent = '🔍 Buscando...';
+  msgEl.style.color = 'var(--text3)';
+  try {
+    // Buscar en Firestore todos los usuarios y encontrar el que coincida
+    const snap = await getDocs(collection(db, 'usuarios'));
+    let encontrado = null;
+    snap.forEach(d => {
+      const data = d.data();
+      // El ID guardado sigue el formato NT-XXX-XXXX derivado del UID
+      const uid = d.id;
+      const clean = uid.replace(/[^a-zA-Z0-9]/g,'').toUpperCase();
+      const derivedId = 'NT-' + clean.slice(0,3) + '-' + clean.slice(3,7);
+      // También chequear si está guardado explícitamente en Firestore
+      const storedId = data.patientId || derivedId;
+      if (storedId === rawId || derivedId === rawId) {
+        encontrado = { id: d.id, ...data, patientId: storedId };
+      }
+    });
+    if (!encontrado) {
+      msgEl.textContent = '❌ No se encontró ningún paciente con ese ID. Verifica que lo copiaste correctamente.';
+      msgEl.style.color = 'var(--red)';
+      return;
+    }
+    _pacienteEncontrado = encontrado;
+    // Mostrar preview
+    const ini = (encontrado.nombre || 'P').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    document.getElementById('prev-avatar').textContent = ini;
+    document.getElementById('prev-nombre').textContent = encontrado.nombre || 'Sin nombre';
+    document.getElementById('prev-email').textContent = encontrado.email || '—';
+    document.getElementById('prev-id-badge').textContent = '🪪 ' + rawId;
+    if (encontrado.especialistaId === especialistaUID) {
+      document.getElementById('btn-conectar').textContent = '✅ Ya vinculado';
+      document.getElementById('btn-conectar').disabled = true;
+    } else {
+      document.getElementById('btn-conectar').innerHTML = '<i class="fas fa-link"></i> Conectar';
+      document.getElementById('btn-conectar').disabled = false;
+    }
+    preview.style.display = 'block';
+    msgEl.textContent = '';
+  } catch(e) {
+    msgEl.textContent = 'Error al buscar: ' + e.message;
+    msgEl.style.color = 'var(--red)';
+  }
+};
+
+window.conectarPaciente = async () => {
+  if (!_pacienteEncontrado) return;
+  try {
+    await updateDoc(doc(db, 'usuarios', _pacienteEncontrado.id), {
+      especialistaId: especialistaUID,
+      clinica: especialistaDoc?.clinica || '',
+    });
+    showToast(`${_pacienteEncontrado.nombre} vinculado a tu lista ✓`);
+    document.getElementById('btn-conectar').innerHTML = '✅ Vinculado';
+    document.getElementById('btn-conectar').disabled = true;
+    await cargarTodo(); // recargar lista de pacientes
+    poblarSelectoresCitas();
+  } catch(e) { showToast('Error: ' + e.message, '⚠️'); }
+};
+
+function poblarSelectoresCitas() {
+  const sel = document.getElementById('cita-nv-paciente');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">Seleccionar...</option>' +
+    allPacientes.map(p => `<option value="${p.id}">${p.nombre||'Paciente'}</option>`).join('');
+}
+
+window.agendarCitaNueva = async () => {
+  const pId = document.getElementById('cita-nv-paciente').value;
+  const tipo = document.getElementById('cita-nv-tipo').value;
+  const fecha = document.getElementById('cita-nv-fecha').value;
+  const hora = document.getElementById('cita-nv-hora').value;
+  const motivo = document.getElementById('cita-nv-motivo').value.trim();
+  if (!pId) { showToast('Selecciona un paciente', '⚠️'); return; }
+  if (!fecha) { showToast('Selecciona una fecha', '⚠️'); return; }
+  if (!motivo) { showToast('Escribe el motivo', '⚠️'); return; }
+  try {
+    const citaData = {
+      pacienteId: pId,
+      especialistaId: especialistaUID,
+      especialistaNombre: especialistaDoc?.nombre || 'Especialista',
+      tipo, fechaTexto: fecha + ' ' + hora, motivo,
+      estado: 'aceptada',  // El especialista agenda = ya aceptada
+      creadoPor: 'especialista',
+      timestamp: Timestamp.now()
+    };
+    const { addDoc } = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js");
+    await addDoc(collection(db, 'citas'), citaData);
+    showToast('Cita agendada y notificada al paciente ✓');
+    document.getElementById('cita-nv-fecha').value = '';
+    document.getElementById('cita-nv-motivo').value = '';
+    await cargarTodo();
+  } catch(e) { showToast('Error: ' + e.message, '⚠️'); }
+};
+
+// Poblar selector cuando carguen los pacientes
+const _origRenderDash = window.renderDashboard || function(){};
+// ─────────────────────────────────────────────────
+
+// ── AUTO-REFRESH cada 30 segundos ──────────────────────────────────────────
+let _autoRefreshInterval = null;
+function iniciarAutoRefresh() {
+  if (_autoRefreshInterval) clearInterval(_autoRefreshInterval);
+  // Mostrar indicador de live
+  const liveDot = document.getElementById('live-dot');
+  if (liveDot) liveDot.style.display = 'block';
+
+  _autoRefreshInterval = setInterval(async () => {
+    // Solo refrescar si no estamos en el expediente de un paciente
+    const enExpediente = document.getElementById('view-expediente')?.classList.contains('active');
+    if (!enExpediente) {
+      await cargarTodo();
+    }
+  }, 30000); // cada 30 seg
+}
+
+// Botón de refresh manual (ícono ya existe en topbar)
+window.refreshAll = async () => {
+  const btn = document.querySelector('.icon-btn[onclick="refreshAll()"]');
+  if (btn) { btn.style.opacity='.5'; btn.style.pointerEvents='none'; }
+  await cargarTodo();
+  showToast('Datos actualizados ✓');
+  if (btn) { btn.style.opacity='1'; btn.style.pointerEvents=''; }
+};
+
+window.showToast=(msg,icon='✅')=>{
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  const ic=document.getElementById('toast-icon');
+  ic.className=icon==='⚠️'?'fas fa-exclamation-triangle':'fas fa-check-circle';
+  ic.style.color=icon==='⚠️'?'var(--red)':'var(--green)';
+  t.style.borderColor=icon==='⚠️'?'rgba(198,40,40,.3)':'rgba(46,125,50,.25)';
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3500);
+};
+</script>
+
+<!-- TEMA DÍA/NOCHE — carga sincrono antes del render -->
+<script>
+(function(){
+  if(localStorage.getItem('therapia_spec_theme')==='night') document.body.classList.add('night');
+  updateThemeBtn();
+})();
+function toggleTheme(){
+  document.body.classList.toggle('night');
+  const n=document.body.classList.contains('night');
+  localStorage.setItem('therapia_spec_theme',n?'night':'day');
+  updateThemeBtn();
+}
+function updateThemeBtn(){
+  const n=document.body.classList.contains('night');
+  const sb=document.getElementById('theme-btn');
+  const ti=document.getElementById('topbar-theme-icon');
+  if(sb) sb.innerHTML=n?'<i class="fas fa-sun"></i> Modo Claro':'<i class="fas fa-moon"></i> Modo Oscuro';
+  if(ti) ti.className=n?'fas fa-sun':'fas fa-moon';
+}
+</script>
+</body>
+</html>

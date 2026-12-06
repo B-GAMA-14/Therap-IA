@@ -1,0 +1,2904 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neuro-Therap | Therap-IA</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+/* ══════════════════════════════════════
+   VARIABLES & TEMAS
+══════════════════════════════════════ */
+:root {
+  --pp: #7414b0; --ap: #8e24aa;
+  --bg: #fdfaff; --sidebar: rgba(255,255,255,0.85);
+  --border: #e1bee7; --text: #311b92; --text2: #666;
+  --card: rgba(255,255,255,0.7);
+  --chat-bg: #ffffffc4; --chat-color: #2a083dc4;
+  --input-bg: #fff; --input-border: #e1bee7;
+  --g1:#c9b4f0; --g2:#b4c8f0; --g3:#f0b4d8;
+}
+body.night {
+  --bg:#0f0f1a; --sidebar:rgba(18, 18, 30, 0.9);
+  --border:#2a2a4a; --text:#e0d7f7; --text2:#9e9ec4;
+  --card:rgba(22,22,40,0.8); --chat-bg:#11041de7;
+  --chat-color:#e0d7f7; --input-bg:#1e1e35; --input-border:#3a3a5c;
+  --g1:#2d1f3d; --g2:#1f2d3d; --g3:#2d1f2d;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body,html{height:100%;font-family:'Segoe UI',sans-serif;overflow:hidden;background:var(--bg);color:var(--text);transition:background .5s,color .5s}
+
+/* FONDOS */
+#liquid-bg{position:fixed;inset:0;z-index:0;opacity:.18;background:linear-gradient(135deg,var(--g1),var(--g2),var(--g3));background-size:400% 400%;animation:liqFlow 14s ease infinite;pointer-events:none;transition:background 2s}
+@keyframes liqFlow{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+#canvas-bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* RIPPLE */
+.ripple-wrap{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;border:2px solid rgba(116,20,176,.35);animation:rOut 2s ease-out forwards}
+@keyframes rOut{0%{width:0;height:0;opacity:.8;top:50%;left:50%;transform:translate(-50%,-50%)}100%{width:220vmax;height:220vmax;opacity:0;top:50%;left:50%;transform:translate(-50%,-50%)}}
+
+/* LAYOUT */
+.app{display:flex;height:100vh;position:relative;z-index:1}
+
+/* ══ SIDEBAR ══ */
+.sidebar{
+  width:260px;background:var(--sidebar);backdrop-filter:blur(12px);
+  border-right:1px solid var(--border);display:flex;flex-direction:column;
+  transition:background .5s,border-color .5s;z-index:20;overflow-y:auto
+}
+.logo{padding:22px 20px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.logo h2{color:var(--pp);font-size:1.2rem;letter-spacing:.5px}
+.nav{flex:1;padding:10px 0}
+.nav-item{
+  padding:12px 22px;display:flex;align-items:center;gap:12px;
+  cursor:pointer;font-weight:500;font-size:.88rem;color:var(--text);
+  border-left:3px solid transparent;transition:all .2s
+}
+.nav-item:hover{background:rgba(255, 255, 255, 0.603);color:var(--pp)}
+.nav-item.active{background:rgba(255, 255, 255, 0.603);border-left-color:var(--pp);color:var(--pp)}
+.nav-item i{width:18px;text-align:center}
+
+/* Menú desplegable Experience */
+.exp-toggle{cursor:pointer;user-select:none}
+.exp-sub{display:none;padding-left:20px;background:rgba(116,20,176,.04)}
+.exp-sub.open{display:block}
+.exp-sub .nav-item{font-size:.82rem;padding:9px 22px}
+
+/* Botones sidebar */
+.sb-btn{
+  margin:4px 14px;padding:10px 14px;border-radius:20px;border:1px solid var(--border);
+  background:none;color:var(--text);cursor:pointer;font-family:inherit;font-size:.83rem;
+  display:flex;align-items:center;gap:8px;transition:all .25s;width:calc(100% - 28px)
+}
+.sb-btn:hover{background:rgba(116,20,176,.1);color:var(--pp)}
+.sb-btn.danger{border-color:#ff5252;color:#ff5252}
+.sb-btn.danger:hover{background:rgba(255,82,82,.1)}
+
+/* ══ VISTAS MAIN ══ */
+.view{flex:1;display:none;flex-direction:column;overflow:hidden}
+.view.active{display:flex}
+
+/* ══ CHAT ══ */
+.chat-wrap{display:flex;flex:1;overflow:hidden}
+.chat-main{flex:1;display:flex;flex-direction:column;background:var(--chat-bg);transition:background .5s}
+.chat-header{padding:14px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:.88rem;color:var(--text2);transition:border-color .5s}
+#chat-msgs{flex:1;padding:2px;overflow-y:auto;display:flex;flex-direction:column;gap:1px;position:relative;background-image:url('frontend/nt.png');background-repeat:repeat;background-size:20px 20px;background-attachment:local;}
+.msg{max-width:72%;padding:12px 18px;border-radius:18px;line-height:1.6;font-size:.92rem;animation:msgUp .3s ease}
+@keyframes msgUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg.bot{background:rgba(116,20,176,.1);color:var(--chat-color);align-self:flex-start;border-bottom-left-radius:3px}
+.msg.user{background:var(--pp);color:rgb(255, 255, 255);align-self:flex-end;border-bottom-right-radius:3px;box-shadow:0 4px 14px rgba(116,20,176,.3)}
+.input-bar{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:12px;align-items:center;background:var(--chat-bg);transition:background .5s,border-color .5s}
+.icon-btn{background:rgba(116,20,176,.1);border:none;color:var(--pp);width:40px;height:40px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.25s}
+.icon-btn:hover{background:rgb(116,20,176,.2)}
+#user-input{flex:1;padding:12px 20px;border-radius:30px;border:1.5px solid var(--input-border);outline:none;background:var(--input-bg);color:var(--text);font-family:inherit;font-size:.92rem;transition:all .3s}
+#user-input:focus{border-color:var(--pp)}
+
+/* Flor de loto */
+.send-btn{background:none;border:none;cursor:pointer;width:46px;height:46px;flex-shrink:0}
+.lotus{width:100%;height:100%;animation:lotusB 4s ease-in-out infinite;filter:drop-shadow(0 0 4px rgba(116,20,176,.4))}
+@keyframes lotusB{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
+.send-btn:active .lotus{transform:scale(1.3) rotate(15deg);transition:.15s}
+
+/* Panel derecho */
+.right-panel{width:290px;border-left:1px solid var(--border);padding:18px;display:flex;flex-direction:column;gap:14px;background:var(--sidebar);backdrop-filter:blur(10px);overflow-y:auto;transition:background .5s,border-color .5s}
+.rp-title{font-size:.88rem;font-weight:700;color:var(--pp);margin-bottom:4px}
+.cam-box{width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;border:2px solid var(--border);background:#111}
+.cam-box video{width:100%;height:100%;object-fit:cover}
+#radarCanvas{width:100%;border-radius:10px}
+.bio-row{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--text2);margin:3px 0}
+.bio-bar{width:90px;height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.bio-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--pp),#ce93d8);transition:width 1s}
+.coh-badge{padding:9px 12px;background:rgba(116,20,176,.07);border-radius:10px;font-size:.78rem;line-height:1.5;border:1px solid var(--border)}
+
+/* ══ DIARIO ══ */
+.diary-layout{display:flex;flex:1;overflow:hidden}
+.diary-editor{flex:1;display:flex;flex-direction:column;padding:28px;overflow-y:auto;background:var(--chat-bg);transition:background .5s}
+.diary-editor h2{color:var(--pp);margin-bottom:18px}
+#diary-input{
+  width:100%;min-height:160px;padding:16px 20px;border-radius:14px;
+  border:1.5px solid var(--border);background:var(--input-bg);color:var(--text);
+  font-family:inherit;font-size:.93rem;resize:vertical;outline:none;transition:border .3s
+}
+#diary-input:focus{border-color:var(--pp)}
+.diary-save-btn{
+  margin-top:12px;padding:11px 28px;background:var(--pp);color:#fff;
+  border:none;border-radius:22px;cursor:pointer;font-family:inherit;font-size:.88rem;
+  align-self:flex-start;transition:.25s
+}
+.diary-save-btn:hover{background:var(--ap)}
+#wordCloudCanvas{width:100%;height:220px;border-radius:14px;background:var(--card);border:1px solid var(--border);margin-top:20px;cursor:crosshair}
+.word-insight{display:none;margin-top:10px;padding:12px 16px;background:rgba(116,20,176,.07);border-radius:10px;font-size:.83rem;border:1px solid var(--border)}
+.diary-history{width:280px;border-left:1px solid var(--border);padding:20px;overflow-y:auto;background:var(--sidebar);transition:background .5s,border-color .5s}
+.diary-history h3{color:var(--pp);margin-bottom:14px;font-size:.92rem}
+.diary-entry{padding:12px 14px;margin-bottom:10px;background:var(--card);border-radius:11px;border-left:3px solid var(--pp);font-size:.82rem;line-height:1.55;color:var(--text)}
+.diary-entry .entry-date{font-size:.72rem;color:var(--text2);margin-bottom:4px}
+
+/* ══ APRENDER ══ */
+.learn-wrap{flex:1;overflow-y:auto;padding:28px;background:var(--chat-bg);transition:background .5s}
+.learn-wrap h2{color:var(--pp);margin-bottom:6px}
+.learn-wrap p.sub{color:var(--text2);font-size:.85rem;margin-bottom:22px}
+.courses-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.course-card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:20px;cursor:pointer;transition:all .25s
+}
+.course-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(116,20,176,.15)}
+.course-icon{font-size:2rem;margin-bottom:10px}
+.course-card h4{color:var(--pp);font-size:.92rem;margin-bottom:6px}
+.course-card p{color:var(--text2);font-size:.78rem;line-height:1.5}
+.course-card .tag{
+  display:inline-block;margin-top:10px;padding:3px 10px;
+  background:rgba(116,20,176,.12);border-radius:10px;font-size:.72rem;color:var(--pp)
+}
+.course-detail{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.5);justify-content:center;align-items:center}
+.course-detail.open{display:flex}
+.course-box{
+  background:var(--chat-bg);border-radius:20px;padding:32px;max-width:560px;width:90%;
+  max-height:80vh;overflow-y:auto;position:relative;color:var(--text)
+}
+.course-box h3{color:var(--pp);margin-bottom:12px}
+.course-box p{font-size:.9rem;line-height:1.7;color:var(--text2);margin-bottom:14px}
+.course-box .close-btn{
+  position:absolute;top:16px;right:18px;background:none;border:none;
+  font-size:1.3rem;cursor:pointer;color:var(--text2)
+}
+.lesson-step{padding:14px;background:var(--card);border-radius:10px;margin-bottom:10px;font-size:.85rem;border-left:3px solid var(--pp)}
+.ask-ia-btn{padding:10px 22px;background:var(--pp);color:#fff;border:none;border-radius:20px;cursor:pointer;font-family:inherit;font-size:.85rem;margin-top:8px;transition:.25s}
+.ask-ia-btn:hover{background:var(--ap)}
+#course-ai-resp{margin-top:12px;padding:14px;background:rgba(116,20,176,.08);border-radius:10px;font-size:.85rem;line-height:1.6;color:var(--text);display:none}
+
+/* ══ PERFIL ══ */
+.profile-wrap{flex:1;overflow-y:auto;padding:28px;background:var(--chat-bg);transition:background .5s}
+.profile-header{display:flex;gap:24px;align-items:flex-start;margin-bottom:28px;flex-wrap:wrap}
+.avatar-area{display:flex;flex-direction:column;align-items:center;gap:10px}
+.avatar-circle{
+  width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,var(--pp),#ce93d8);
+  display:flex;align-items:center;justify-content:center;font-size:3rem;
+  border:3px solid var(--border);cursor:pointer;transition:.3s;position:relative
+}
+.avatar-circle:hover{transform:scale(1.05)}
+.avatar-picker{display:none;flex-wrap:wrap;gap:8px;max-width:240px;padding:10px;background:var(--card);border-radius:12px;border:1px solid var(--border);margin-top:4px}
+.avatar-picker.show{display:flex}
+.av-opt{font-size:1.8rem;cursor:pointer;padding:4px;border-radius:8px;transition:.2s}
+.av-opt:hover{background:rgba(116,20,176,.15)}
+.profile-info{flex:1}
+.profile-info h2{color:var(--pp);font-size:1.4rem;margin-bottom:4px}
+.profile-info p{color:var(--text2);font-size:.85rem;margin-bottom:14px}
+.streak-badge{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:linear-gradient(135deg,#ff9800,#f44336);color:#fff;border-radius:20px;font-size:.85rem;font-weight:600}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.profile-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px}
+.profile-card h4{color:var(--pp);font-size:.88rem;margin-bottom:12px}
+.medals-grid{display:flex;flex-wrap:wrap;gap:10px}
+.medal{text-align:center;font-size:.72rem;color:var(--text2)}
+.medal span{display:block;font-size:1.8rem;margin-bottom:2px}
+.medal.locked{opacity:.35;filter:grayscale(1)}
+.progress-bar-bg{width:100%;height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin:6px 0}
+.progress-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--pp),#ce93d8);transition:width 1s}
+
+/* ══ CONFIGURACIÓN ══ */
+.config-wrap{flex:1;overflow-y:auto;padding:28px;background:var(--chat-bg);transition:background .5s}
+.config-wrap h2{color:var(--pp);margin-bottom:20px}
+.config-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px}
+.config-card h4{color:var(--text);font-size:.9rem;margin-bottom:14px}
+.cfg-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:.85rem;color:var(--text2)}
+.toggle{width:44px;height:24px;background:var(--border);border-radius:12px;position:relative;cursor:pointer;transition:.3s;flex-shrink:0}
+.toggle.on{background:var(--pp)}
+.toggle-k{position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.3s}
+.toggle.on .toggle-k{left:23px}
+/* 10 colores de chat */
+.color-swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.swatch{
+  width:38px;height:38px;border-radius:50%;cursor:pointer;border:3px solid transparent;
+  transition:.2s;flex-shrink:0
+}
+.swatch:hover,.swatch.sel{border-color:var(--pp);transform:scale(1.1)}
+.social-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.social-link{
+  display:flex;align-items:center;gap:6px;padding:8px 14px;
+  border-radius:20px;border:1px solid var(--border);font-size:.82rem;
+  color:var(--text);text-decoration:none;transition:.2s;background:var(--card)
+}
+.social-link:hover{background:rgba(116,20,176,.1);color:var(--pp)}
+.terms-box{max-height:120px;overflow-y:auto;font-size:.78rem;color:var(--text2);line-height:1.7;padding:10px;background:rgba(116,20,176,.04);border-radius:8px;margin-top:8px}
+
+/* ══ EXPERIENCE → TEST PERSONALIDAD ══ */
+.test-wrap{flex:1;overflow-y:auto;padding:28px;background:var(--chat-bg);transition:background .5s}
+.test-wrap h2{color:var(--pp);margin-bottom:6px}
+.test-wrap p.sub{color:var(--text2);font-size:.85rem;margin-bottom:20px}
+.test-question{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:16px;font-size:.92rem;line-height:1.6;color:var(--text)}
+.test-question p{margin-bottom:14px;font-weight:500}
+.test-options{display:flex;flex-direction:column;gap:8px}
+.test-opt{
+  padding:10px 16px;border:1.5px solid var(--border);border-radius:10px;
+  cursor:pointer;font-size:.85rem;color:var(--text);transition:.2s;background:var(--input-bg)
+}
+.test-opt:hover{border-color:var(--pp);background:rgba(116,20,176,.06)}
+.test-opt.chosen{border-color:var(--pp);background:rgba(116,20,176,.12);color:var(--pp);font-weight:600}
+.gen-test-btn{padding:11px 26px;background:var(--pp);color:#fff;border:none;border-radius:22px;cursor:pointer;font-family:inherit;font-size:.88rem;transition:.25s;margin-bottom:18px}
+.gen-test-btn:hover{background:var(--ap)}
+#test-result{display:none;padding:18px;background:rgba(116,20,176,.08);border-radius:14px;font-size:.88rem;line-height:1.6;color:var(--text);border:1px solid var(--border);margin-top:10px}
+
+/* ══ EXPERIENCE → JUEGO PREGUNTAS ══ */
+.qgame-wrap{flex:1;overflow-y:auto;padding:28px;background:var(--chat-bg);transition:background .5s;display:flex;flex-direction:column;align-items:center}
+.qgame-wrap h2{color:var(--pp);margin-bottom:6px;align-self:flex-start}
+.qgame-wrap p.sub{color:var(--text2);font-size:.85rem;margin-bottom:20px;align-self:flex-start}
+.q-card{
+  max-width:520px;width:100%;background:var(--card);border:1px solid var(--border);
+  border-radius:20px;padding:28px;text-align:center
+}
+.q-emoji{font-size:3rem;margin-bottom:12px}
+.q-text{font-size:1rem;font-weight:600;color:var(--text);margin-bottom:20px;line-height:1.5}
+.q-options{display:flex;flex-direction:column;gap:10px}
+.q-opt{
+  padding:12px 20px;border:1.5px solid var(--border);border-radius:14px;
+  cursor:pointer;font-size:.88rem;color:var(--text);transition:.25s;background:var(--input-bg);text-align:left
+}
+.q-opt:hover{border-color:var(--pp);background:rgba(116,20,176,.08)}
+.q-opt.chosen{border-color:var(--pp);background:rgba(116,20,176,.15);color:var(--pp)}
+.q-next-btn{margin-top:16px;padding:10px 26px;background:var(--pp);color:#fff;border:none;border-radius:20px;cursor:pointer;font-family:inherit;display:none;transition:.25s}
+.q-next-btn:hover{background:var(--ap)}
+.q-analysis{margin-top:16px;font-size:.82rem;color:var(--text2);font-style:italic;display:none;line-height:1.6}
+#gen-q-btn{padding:11px 26px;background:var(--pp);color:#fff;border:none;border-radius:22px;cursor:pointer;font-family:inherit;font-size:.88rem;margin-bottom:18px;align-self:flex-start;transition:.25s}
+#gen-q-btn:hover{background:var(--ap)}
+
+/* ══ JUEGOS DE ESTRÉS ══ */
+.games-wrap{flex:1;overflow-y:auto;padding:28px;background:var(--chat-bg);transition:background .5s}
+.games-wrap h2{color:var(--pp);margin-bottom:20px}
+.games-tabs{display:flex;gap:10px;margin-bottom:22px;flex-wrap:wrap}
+.g-tab{
+  padding:9px 20px;border-radius:20px;border:1.5px solid var(--border);
+  cursor:pointer;font-size:.85rem;color:var(--text);transition:.2s;background:var(--input-bg)
+}
+.g-tab.active{background:var(--pp);color:#fff;border-color:var(--pp)}
+.game-panel{display:none}.game-panel.active{display:flex;flex-direction:column;align-items:center;gap:18px}
+
+/* POP-IT LOTO */
+.lotus-popit{position:relative;width:320px;height:320px}
+.lotus-popit svg{width:100%;height:100%}
+.petal-btn{cursor:pointer;transition:.15s;transform-origin:160px 160px}
+.petal-btn.popped{opacity:.35}
+
+/* FIDGET SPINNER */
+.fidget-area{display:flex;flex-direction:column;align-items:center;gap:16px}
+#fidget-canvas{border-radius:50%;cursor:pointer;box-shadow:0 8px 30px rgba(116,20,176,.3)}
+.fidget-hint{font-size:.82rem;color:var(--text2)}
+
+/* SLIME */
+.slime-area{display:flex;flex-direction:column;align-items:center;gap:12px}
+#slime-canvas{cursor:crosshair;border-radius:20px;background:#e1bee7}
+.slime-hint{font-size:.82rem;color:var(--text2)}
+
+/* ══ TTS — VOICE THERAP-IA ══ */
+#tts-toggle{
+  display:flex;align-items:center;gap:6px;padding:7px 14px;
+  border-radius:20px;border:1.5px solid var(--border);
+  background:none;color:var(--text2);cursor:pointer;
+  font-family:inherit;font-size:.78rem;transition:all .25s;
+  flex-shrink:0
+}
+#tts-toggle.active{
+  background:rgba(116,20,176,.12);
+  border-color:var(--pp);color:var(--pp)
+}
+#tts-toggle i{ font-size:.85rem }
+
+/* Indicador de reproducción en burbuja bot */
+.msg.bot.speaking{
+  border-left:3px solid var(--pp);
+  padding-left:15px;
+  animation:speakPulse 1.5s ease-in-out infinite
+}
+@keyframes speakPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(116,20,176,0)}
+  50%{box-shadow:0 0 0 6px rgba(116,20,176,.15)}
+}
+
+/* Botón play en cada burbuja bot */
+.msg-play-btn{
+  display:inline-flex;align-items:center;gap:4px;
+  margin-top:6px;padding:3px 10px;
+  border-radius:12px;border:1px solid var(--border);
+  background:none;color:var(--text2);cursor:pointer;
+  font-size:.72rem;transition:all .2s
+}
+.msg-play-btn:hover{border-color:var(--pp);color:var(--pp);background:rgba(116,20,176,.06)}
+.msg-play-btn.playing{ color:var(--pp);border-color:var(--pp) }
+
+/* ══ ZEN MODE ══ */
+#zen-overlay{display:none;position:fixed;inset:0;z-index:1000;background:rgba(8,4,18,.93);backdrop-filter:blur(20px);justify-content:center;align-items:center;flex-direction:column;gap:24px}
+#zen-overlay.open{display:flex}
+.zen-circle{width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(116,20,176,.6),rgba(33,150,243,.2));border:3px solid rgba(116,20,176,.5);animation:zenB 8s ease-in-out infinite;display:flex;align-items:center;justify-content:center;font-size:3rem}
+@keyframes zenB{0%,100%{transform:scale(1);box-shadow:0 0 20px rgba(116,20,176,.3)}50%{transform:scale(1.55);box-shadow:0 0 60px rgba(116,20,176,.7)}}
+.zen-label{color:#fff;font-size:1.3rem;font-weight:500}
+.zen-sub{color:rgba(255,255,255,.55);font-size:.85rem}
+#zen-close{padding:10px 28px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:24px;cursor:pointer;font-family:inherit;font-size:.88rem;transition:.3s}
+#zen-close:hover{background:rgba(255,255,255,.2)}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+/* ══ SIDEBAR SCROLL SUAVE ══ */
+.sidebar{overflow-y:auto;scroll-behavior:smooth}
+.nav{flex:1;padding:10px 0;overflow-y:visible}
+
+/* ══ VIDEOLLAMADA ══ */
+.vcall-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--chat-bg)}
+.vcall-header{padding:14px 22px;border-bottom:1px solid var(--border);background:var(--chat-bg)}
+.vcall-header h3{color:var(--pp);font-size:1rem;font-weight:700;margin-bottom:2px}
+.vcall-header p{font-size:.76rem;color:var(--text2)}
+
+.vcall-tabs{display:flex;gap:4px;padding:0 22px;background:var(--chat-bg);border-bottom:1px solid var(--border)}
+.vcall-tab{padding:10px 18px;border:none;background:none;cursor:pointer;font-family:inherit;font-size:.82rem;font-weight:600;color:var(--text2);border-bottom:2px solid transparent;transition:.2s}
+.vcall-tab.active{color:var(--pp);border-bottom-color:var(--pp)}
+
+.vcall-content{flex:1;overflow-y:auto;padding:22px;background:var(--chat-bg)}
+
+/* SALA DE VIDEOLLAMADA ACTIVA */
+.vcall-room{display:none;flex:1;flex-direction:column;overflow:hidden;background:#0a0a12}
+.vcall-room.active{display:flex}
+.vcall-room-top{padding:12px 18px;background:linear-gradient(135deg,var(--pp),var(--ap));display:flex;align-items:center;justify-content:space-between}
+.vcall-room-top h4{color:#fff;font-size:.88rem;font-weight:700}
+.vcall-room-top p{color:rgba(255,255,255,.65);font-size:.72rem}
+
+/* GRID CÁMARAS */
+.vcall-cameras{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px;flex:1;min-height:0}
+.cam-feed{border-radius:14px;overflow:hidden;position:relative;background:#111;border:2px solid rgba(116,20,176,.3)}
+.cam-feed video{width:100%;height:100%;object-fit:cover;display:block}
+.cam-label{position:absolute;bottom:10px;left:12px;background:rgba(0,0,0,.6);color:#fff;font-size:.72rem;padding:3px 10px;border-radius:20px;backdrop-filter:blur(4px)}
+.cam-status{position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:50%;background:#4caf50;box-shadow:0 0 8px #4caf50}
+.cam-feed.no-signal{background:#1a1a2e;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:rgba(255,255,255,.4);font-size:.8rem}
+.cam-feed.no-signal::before{content:'📷';font-size:2rem}
+
+/* PANEL ANÁLISIS EMOCIONAL */
+.vcall-analysis{width:300px;background:var(--sidebar);border-left:1px solid var(--border);padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;transition:background .5s}
+.emo-title{font-size:.82rem;font-weight:700;color:var(--pp);display:flex;align-items:center;gap:6px}
+.emo-bar-wrap{margin-top:6px}
+.emo-label-row{display:flex;justify-content:space-between;font-size:.74rem;color:var(--text2);margin-bottom:3px}
+.emo-bar{height:7px;border-radius:4px;background:var(--border);overflow:hidden;margin-bottom:8px}
+.emo-fill{height:100%;border-radius:4px;transition:width 1.2s ease}
+.emo-fill.calm{background:linear-gradient(90deg,#4caf50,#81c784)}
+.emo-fill.anxiety{background:linear-gradient(90deg,#ff9800,#ffc107)}
+.emo-fill.sadness{background:linear-gradient(90deg,#2196f3,#64b5f6)}
+.emo-fill.stress{background:linear-gradient(90deg,#f44336,#ef9a9a)}
+.emo-fill.focus{background:linear-gradient(90deg,var(--pp),#ce93d8)}
+
+.vcall-insight{background:rgba(116,20,176,.07);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:.78rem;color:var(--text);line-height:1.6}
+.vcall-insight strong{color:var(--pp);display:block;margin-bottom:4px}
+
+.vcall-transcript{background:var(--card);border-radius:12px;padding:12px;max-height:160px;overflow-y:auto;border:1px solid var(--border)}
+.transcript-line{font-size:.76rem;color:var(--text2);padding:4px 0;border-bottom:1px solid var(--border);line-height:1.5}
+.transcript-line:last-child{border-bottom:none}
+.transcript-line.user{color:var(--pp)}
+
+/* CONTROLES VIDEOLLAMADA */
+.vcall-controls{padding:14px 18px;background:#111;display:flex;align-items:center;justify-content:center;gap:12px}
+.vctrl{width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.95rem;transition:.2s}
+.vctrl:hover{transform:scale(1.08)}
+.vctrl.gray{background:rgba(255,255,255,.15);color:#fff}
+.vctrl.red{background:#f44336;color:#fff}
+.vctrl.off{background:rgba(255,255,255,.06);color:rgba(255,255,255,.4)}
+
+/* PSICÓLOGOS GRID */
+.psico-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:20px}
+.psico-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center;transition:.25s;cursor:pointer}
+.psico-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(116,20,176,.15);border-color:var(--pp)}
+.psico-av{width:54px;height:54px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;background:linear-gradient(135deg,rgba(116,20,176,.15),rgba(142,36,170,.1));border:2px solid var(--border)}
+.psico-name{font-size:.84rem;font-weight:700;color:var(--text);margin-bottom:2px}
+.psico-esp{font-size:.72rem;color:var(--text2);margin-bottom:8px}
+.psico-online{display:inline-flex;align-items:center;gap:4px;font-size:.7rem;font-weight:600}
+.psico-online.on{color:#2e7d32}.psico-online.busy{color:#e65100}.psico-online.off{color:#9e9e9e}
+.psico-dot{width:6px;height:6px;border-radius:50%}
+.psico-dot.on{background:#4caf50}.psico-dot.busy{background:#ff9800}.psico-dot.off{background:#bdbdbd}
+.btn-agendar{margin-top:10px;width:100%;padding:8px;background:linear-gradient(135deg,var(--pp),var(--ap));color:#fff;border:none;border-radius:11px;cursor:pointer;font-family:inherit;font-size:.76rem;font-weight:700;transition:.2s}
+.btn-agendar:disabled{opacity:.35;cursor:not-allowed}
+
+/* CITAS */
+.cita-card{padding:13px 15px;border-radius:12px;border:1px solid var(--border);background:var(--card);margin-bottom:10px;display:flex;align-items:center;gap:12px;transition:.2s}
+.cita-card:hover{border-color:var(--pp)}
+.cita-ico{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.cita-ico.pendiente{background:rgba(255,179,0,.15)}
+.cita-ico.aceptada{background:rgba(76,175,80,.15)}
+.cita-info{flex:1}
+.cita-info h5{font-size:.83rem;font-weight:700;color:var(--text);margin-bottom:2px}
+.cita-info p{font-size:.74rem;color:var(--text2);line-height:1.4}
+.cita-badge{padding:3px 10px;border-radius:14px;font-size:.65rem;font-weight:700;text-transform:uppercase}
+.cita-badge.pendiente{background:rgba(255,179,0,.15);color:#a06000}
+.cita-badge.aceptada{background:rgba(76,175,80,.15);color:#2e7d32}
+.btn-entrar{padding:7px 14px;background:linear-gradient(135deg,var(--pp),var(--ap));color:#fff;border:none;border-radius:14px;cursor:pointer;font-family:inherit;font-size:.76rem;font-weight:700;transition:.2s;white-space:nowrap;display:block;margin-top:6px;text-align:center}
+.btn-entrar:hover{transform:scale(1.04)}
+
+
+/* ══ ONBOARDING ══ */
+#onboarding{position:fixed;inset:0;z-index:9000;background:linear-gradient(135deg,#0a0414 0%,#1a0a2e 50%,#0d1a2e 100%);display:flex;justify-content:center;align-items:center;overflow-y:auto;padding:20px}
+#onboarding.done{display:none}
+.ob-box{width:100%;max-width:600px;background:rgba(255,255,255,.04);backdrop-filter:blur(24px);border:1px solid rgba(206,147,216,.2);border-radius:26px;padding:38px 44px;color:#fff;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.ob-logo{text-align:center;margin-bottom:26px}
+.ob-logo-icon{font-size:3rem;display:block;margin-bottom:8px;animation:obFloat 3s ease-in-out infinite}
+@keyframes obFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.ob-logo h1{font-size:1.7rem;font-weight:700;color:#ce93d8;letter-spacing:1px;margin-bottom:4px}
+.ob-logo p{color:rgba(255,255,255,.45);font-size:.82rem}
+.ob-progress-wrap{margin-bottom:26px}
+.ob-progress{width:100%;height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.ob-progress-fill{height:100%;background:linear-gradient(90deg,#7414b0,#ce93d8);border-radius:2px;transition:width .6s ease}
+.ob-progress-label{display:flex;justify-content:space-between;margin-top:6px;font-size:.72rem;color:rgba(255,255,255,.3)}
+.ob-step{display:none}.ob-step.active{display:block}
+.ob-question{font-size:1.02rem;font-weight:600;color:#fff;margin-bottom:18px;line-height:1.55}
+.ob-options{display:flex;flex-direction:column;gap:9px}
+.ob-opt{padding:13px 18px;border:1.5px solid rgba(206,147,216,.18);border-radius:13px;cursor:pointer;font-size:.87rem;color:rgba(255,255,255,.75);transition:all .2s;background:rgba(255,255,255,.03);display:flex;align-items:center;gap:11px}
+.ob-opt:hover{border-color:rgba(206,147,216,.5);background:rgba(206,147,216,.1);color:#fff}
+.ob-opt.sel{border-color:#ce93d8;background:rgba(116,20,176,.3);color:#fff;font-weight:600}
+.ob-opt-icon{font-size:1.15rem;flex-shrink:0;width:26px;text-align:center}
+.ob-nav{display:flex;justify-content:space-between;align-items:center;margin-top:22px}
+.ob-btn{padding:11px 28px;border-radius:22px;border:none;cursor:pointer;font-family:inherit;font-size:.87rem;font-weight:600;transition:.25s}
+.ob-next{background:linear-gradient(135deg,#7414b0,#9c27b0);color:#fff;box-shadow:0 4px 16px rgba(116,20,176,.35)}
+.ob-next:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 22px rgba(116,20,176,.5)}
+.ob-next:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.ob-back{background:rgba(255,255,255,.07);color:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.12)}
+.ob-back:hover{background:rgba(255,255,255,.12);color:rgba(255,255,255,.8)}
+.ob-counter{font-size:.75rem;color:rgba(255,255,255,.35)}
+/* Análisis */
+.ob-analyzing{text-align:center;padding:30px 0}
+.ob-spin{font-size:3.5rem;display:block;margin-bottom:18px;animation:obSpin 2s linear infinite}
+@keyframes obSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.ob-analyzing h3{color:#ce93d8;font-size:1.15rem;margin-bottom:8px}
+.ob-analyzing p{color:rgba(255,255,255,.4);font-size:.83rem;line-height:1.6}
+/* Resultado */
+.ob-result{text-align:center;padding:10px 0}
+.ob-res-avatar{font-size:4.5rem;display:block;margin-bottom:14px;animation:obFloat 3s ease-in-out infinite}
+.ob-result h2{color:#ce93d8;font-size:1.35rem;margin-bottom:14px}
+.ob-profile-box{background:rgba(116,20,176,.18);border:1px solid rgba(206,147,216,.25);border-radius:15px;padding:18px 22px;font-size:.87rem;color:rgba(255,255,255,.85);line-height:1.75;text-align:left;margin-bottom:22px}
+.ob-start{padding:15px 40px;background:linear-gradient(135deg,#7414b0,#ce93d8);color:#fff;border:none;border-radius:26px;cursor:pointer;font-family:inherit;font-size:1rem;font-weight:700;transition:.3s;box-shadow:0 8px 26px rgba(116,20,176,.45)}
+.ob-start:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(116,20,176,.55)}
+
+/* ══════════════════════════════════════════════
+   RESPONSIVO COMPLETO — NEURO-THERAP
+   Breakpoints: 1200 | 900 | 600 | 480 | 360
+══════════════════════════════════════════════ */
+
+/* ── Sidebar y paneles colapsables ── */
+.sidebar{
+  width:260px;min-width:260px;background:var(--sidebar);backdrop-filter:blur(12px);
+  border-right:1px solid var(--border);display:flex;flex-direction:column;
+  transition:width .32s cubic-bezier(.4,0,.2,1),min-width .32s,
+             transform .32s cubic-bezier(.4,0,.2,1),background .5s,border-color .5s;
+  z-index:20;overflow:hidden;flex-shrink:0;position:relative;
+}
+.sidebar.collapsed{width:0;min-width:0;border-right:none}
+.sidebar-inner{width:260px;min-width:260px;display:flex;flex-direction:column;height:100%;overflow-y:auto}
+
+.right-panel{
+  width:290px;min-width:290px;border-left:1px solid var(--border);padding:18px;
+  display:flex;flex-direction:column;gap:14px;
+  background:var(--sidebar);backdrop-filter:blur(10px);overflow:hidden;flex-shrink:0;
+  transition:width .32s cubic-bezier(.4,0,.2,1),min-width .32s,
+             padding .32s,border-color .5s,background .5s;
+}
+.right-panel.collapsed{width:0;min-width:0;padding:0;border-left:none}
+.right-panel-inner{width:254px;min-width:254px;display:flex;flex-direction:column;gap:14px}
+
+/* Botones toggle header */
+.ch-btn{
+  width:32px;height:32px;border-radius:8px;border:1.5px solid var(--border);
+  background:rgba(116,20,176,.08);color:var(--pp);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:.78rem;
+  transition:.2s;flex-shrink:0;
+}
+.ch-btn:hover{background:rgba(116,20,176,.18)}
+.ch-btn.on{background:var(--pp);color:#fff;border-color:var(--pp)}
+
+/* Overlay para móvil cuando sidebar está abierto */
+.sidebar-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);
+  z-index:19;backdrop-filter:blur(2px);
+}
+.sidebar-overlay.show{display:block}
+
+/* ── 1200px: ocultar panel derecho por defecto ── */
+@media(max-width:1200px){
+  .right-panel{width:0;min-width:0;padding:0;border-left:none;overflow:hidden}
+  .right-panel.open{width:290px;min-width:290px;padding:18px;border-left:1px solid var(--border);overflow-y:auto}
+}
+
+/* ── 900px: tablet ── */
+@media(max-width:900px){
+  /* Sidebar overlay en tablet */
+  .sidebar{
+    position:fixed;top:0;left:0;height:100vh;
+    transform:translateX(-100%);width:260px;min-width:260px;
+    box-shadow:4px 0 20px rgba(0,0,0,.15);
+  }
+  .sidebar.mobile-open{transform:translateX(0)}
+  .sidebar.collapsed{transform:translateX(-100%)}
+
+  /* Contenido principal ocupa todo el ancho */
+  .app{flex-direction:column}
+  .main-content,.view{width:100%}
+
+  /* Ajustar padding de vistas */
+  .diary-editor,.learn-wrap,.profile-wrap,.config-wrap,
+  .test-wrap,.qgame-wrap,.games-wrap{padding:18px}
+
+  /* Diario: columna en tablet */
+  .diary-layout{flex-direction:column}
+  .diary-history{width:100%;max-height:280px;border-left:none;border-top:1px solid var(--border)}
+
+  /* Perfil: grid una columna */
+  .profile-grid{grid-template-columns:1fr}
+  .profile-header{gap:16px}
+
+  /* Chat */
+  #chat-msgs{padding:16px}
+  .input-bar{padding:12px 16px;gap:8px}
+  #user-input{padding:10px 16px;font-size:.88rem}
+
+  /* Cursos: 2 columnas */
+  .courses-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+
+  /* Juegos */
+  .lotus-popit{width:280px;height:280px}
+  #slime-canvas{width:320px;height:240px}
+  #fidget-canvas{width:240px;height:240px}
+
+  /* Videollamada */
+  .vcall-cameras{grid-template-columns:1fr}
+  .vcall-analysis{width:100%;border-left:none;border-top:1px solid var(--border)}
+  .vcall-room{flex-direction:column}
+
+  /* Onboarding */
+  .ob-box{padding:28px 24px}
+}
+
+/* ── 600px: móvil grande ── */
+@media(max-width:600px){
+  body,html{overflow:auto}
+
+  /* App en columna */
+  .app{flex-direction:column;height:auto;min-height:100vh}
+  .view{min-height:100vh}
+
+  /* Chat ocupa toda la pantalla */
+  .chat-wrap{flex-direction:column}
+  .chat-main{flex:1}
+  .right-panel,.right-panel.open{display:none!important}
+
+  /* Mensajes más anchos */
+  .msg{max-width:88%}
+
+  /* Input */
+  .input-bar{padding:10px 12px;gap:8px}
+  #user-input{padding:10px 14px;font-size:.85rem;border-radius:22px}
+  .icon-btn{width:36px;height:36px}
+  .send-btn{width:40px;height:40px}
+
+  /* Chat header */
+  .chat-header{padding:10px 14px;font-size:.8rem}
+
+  /* Sidebar como drawer */
+  .sidebar{width:80vw;min-width:unset}
+  .sidebar-inner{width:80vw;min-width:unset}
+
+  /* Diario */
+  .diary-layout{flex-direction:column}
+  .diary-editor{padding:16px}
+  .diary-history{display:none}
+
+  /* Perfil */
+  .profile-wrap{padding:16px}
+  .profile-header{flex-direction:column;align-items:center;text-align:center}
+  .profile-grid{grid-template-columns:1fr}
+  .avatar-circle{width:90px;height:90px;font-size:2.4rem}
+
+  /* Cursos: 1 columna */
+  .courses-grid{grid-template-columns:1fr}
+  .course-box{padding:22px;margin:10px}
+
+  /* Config */
+  .config-wrap{padding:16px}
+  .cfg-row{flex-wrap:wrap;gap:8px}
+
+  /* Juegos */
+  .lotus-popit{width:260px;height:260px}
+  #slime-canvas{width:290px;height:220px}
+  #fidget-canvas{width:220px;height:220px}
+  .games-tabs{gap:6px}
+  .g-tab{padding:7px 14px;font-size:.78rem}
+
+  /* Test personalidad */
+  .test-wrap{padding:16px}
+  .test-question{padding:16px}
+
+  /* Juego preguntas */
+  .q-card{padding:20px}
+  .q-emoji{font-size:2.2rem}
+
+  /* Videollamada */
+  .vcall-cameras{grid-template-columns:1fr;gap:8px;padding:10px}
+  .vcall-content{padding:14px}
+  .vcall-controls{gap:8px;padding:10px 14px}
+  .vctrl{width:40px;height:40px;font-size:.85rem}
+  .psico-grid{grid-template-columns:1fr 1fr}
+
+  /* Zen mode */
+  .zen-circle{width:150px;height:150px}
+  .zen-label{font-size:1.1rem}
+
+  /* Onboarding */
+  .ob-box{padding:24px 18px}
+  .ob-logo h1{font-size:1.4rem}
+  .ob-question{font-size:.92rem}
+  .ob-opt{padding:11px 14px;font-size:.82rem}
+
+  /* Radar canvas */
+  #radarCanvas{height:160px}
+}
+
+/* ── 480px: móvil estándar ── */
+@media(max-width:480px){
+  .msg{max-width:92%;padding:10px 14px;font-size:.86rem}
+  .chat-header span:first-child{font-size:.78rem}
+  .input-bar{padding:8px 10px}
+  #user-input{font-size:.82rem;padding:9px 13px}
+
+  /* Perfil compacto */
+  .streak-badge{font-size:.75rem;padding:6px 12px}
+  .medals-grid{gap:8px}
+  .medal span{font-size:1.4rem}
+
+  /* Juegos */
+  .lotus-popit{width:240px;height:240px}
+  #slime-canvas{width:260px;height:200px}
+  #fidget-canvas{width:200px;height:200px}
+
+  /* Videollamada */
+  .psico-grid{grid-template-columns:1fr}
+  .vcall-header{padding:10px 14px}
+
+  /* Onboarding */
+  .ob-box{padding:20px 14px}
+  .ob-btn{padding:9px 20px;font-size:.82rem}
+  .ob-opt-icon{width:22px;font-size:1rem}
+}
+
+/* ── 360px: móvil pequeño ── */
+@media(max-width:360px){
+  .msg{max-width:96%}
+  .ob-box{padding:16px 12px}
+  .courses-grid{grid-template-columns:1fr}
+  .vctrl{width:36px;height:36px;font-size:.78rem}
+  .lotus-popit{width:220px;height:220px}
+}
+
+/* ── Landscape móvil ── */
+@media(max-height:500px) and (orientation:landscape){
+  .ob-box{max-height:95vh;overflow-y:auto;padding:16px}
+  .ob-logo{margin-bottom:12px}
+  .ob-logo-icon{font-size:2rem}
+  #zen-overlay{overflow-y:auto}
+  .zen-circle{width:120px;height:120px}
+}
+
+/* ── Touch: áreas táctiles más grandes ── */
+@media(hover:none) and (pointer:coarse){
+  .nav-item{padding:14px 22px;min-height:48px}
+  .sb-btn{min-height:44px}
+  .icon-btn,.ch-btn{width:44px;height:44px}
+  .send-btn{width:48px;height:48px}
+  .ob-opt{padding:14px 16px;min-height:52px}
+  .btn-entrar,.btn-agendar{min-height:44px}
+  .g-tab{min-height:42px}
+}
+
+
+/* ══ BURBUJA PERFIL SIDEBAR — hover ══ */
+.logo:hover #sb-avatar-bubble { transform: scale(1.08); }
+
+/* ══ TOOLTIPS accesibles ══ */
+[data-tip] { position: relative; }
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute; bottom: calc(100% + 8px); left: 50%;
+  transform: translateX(-50%); background: rgba(30,10,50,.92);
+  color: #fff; font-size: .72rem; padding: 5px 10px; border-radius: 8px;
+  white-space: nowrap; pointer-events: none; opacity: 0;
+  transition: opacity .2s; z-index: 9999;
+}
+[data-tip]:hover::after { opacity: 1; }
+
+/* ══ INDICADOR TIPEO mejorado ══ */
+.typing-dots { display: inline-flex; gap: 4px; align-items: center; margin-left: 4px; }
+.typing-dots span {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--pp); opacity: .4; animation: tdot 1.2s infinite;
+}
+.typing-dots span:nth-child(2) { animation-delay: .2s; }
+.typing-dots span:nth-child(3) { animation-delay: .4s; }
+@keyframes tdot { 0%,80%,100%{opacity:.4;transform:scale(1)} 40%{opacity:1;transform:scale(1.3)} }
+
+/* ══ TOAST / SNACKBAR ══ */
+#nt-toast {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px);
+  background: #2e1a4a; color: #fff; padding: 12px 22px; border-radius: 22px;
+  font-size: .85rem; z-index: 9999; box-shadow: 0 6px 24px rgba(0,0,0,.3);
+  transition: transform .35s cubic-bezier(.4,0,.2,1), opacity .35s;
+  opacity: 0; pointer-events: none; border: 1px solid rgba(206,147,216,.3);
+  display: flex; align-items: center; gap: 8px;
+}
+#nt-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+/* ══ BOTÓN VOZ mejorado ══ */
+#tts-toggle {
+  display: flex; align-items: center; gap: 6px; padding: 6px 12px;
+  border-radius: 20px; border: 1.5px solid var(--border);
+  background: none; color: var(--text2); cursor: pointer;
+  font-family: inherit; font-size: .78rem; transition: all .25s;
+}
+#tts-toggle:hover { border-color: var(--pp); color: var(--pp); }
+#tts-toggle.active { background: rgba(116,20,176,.12); border-color: var(--pp); color: var(--pp); }
+
+/* ══ PLACEHOLDER CHAT amigable ══ */
+#user-input::placeholder { color: var(--text2); opacity: .7; font-size: .88rem; }
+
+/* ══ MODAL LOGOUT ══ */
+#logout-modal {
+  display: none; position: fixed; inset: 0; z-index: 9999;
+  background: rgba(0,0,0,.5); backdrop-filter: blur(4px);
+  justify-content: center; align-items: center;
+}
+#logout-modal.open { display: flex; }
+.logout-box {
+  background: var(--form-bg, var(--sidebar)); border-radius: 20px;
+  padding: 32px 36px; max-width: 380px; width: 90%;
+  border: 1px solid var(--border); text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,.35);
+  animation: logoutPop .3s cubic-bezier(.4,0,.2,1);
+}
+@keyframes logoutPop { from{opacity:0;transform:scale(.92)} to{opacity:1;transform:scale(1)} }
+.logout-box h3 { color: var(--text); font-size: 1.1rem; margin-bottom: 8px; }
+.logout-box p { color: var(--text2); font-size: .85rem; margin-bottom: 22px; line-height: 1.5; }
+.logout-btns { display: flex; gap: 10px; justify-content: center; }
+.btn-lo-cancel { padding: 10px 24px; border-radius: 14px; border: 1.5px solid var(--border); background: none; color: var(--text); cursor: pointer; font-family: inherit; font-size: .88rem; transition: .2s; }
+.btn-lo-cancel:hover { background: rgba(116,20,176,.07); }
+.btn-lo-confirm { padding: 10px 24px; border-radius: 14px; border: none; background: #f44336; color: #fff; cursor: pointer; font-family: inherit; font-size: .88rem; font-weight: 600; transition: .2s; }
+.btn-lo-confirm:hover { background: #c62828; transform: scale(1.03); }
+
+/* ══ BADGE "NUEVO" en nav items ══ */
+.nav-badge { background: var(--pp); color: #fff; font-size: .6rem; padding: 1px 6px; border-radius: 8px; margin-left: auto; font-weight: 700; }
+
+/* ══ HINT PRIMERA VEZ en chat ══ */
+.chat-hint-banner {
+  margin: 0 22px 14px; padding: 12px 16px;
+  background: linear-gradient(135deg,rgba(116,20,176,.08),rgba(142,36,170,.04));
+  border: 1px solid rgba(116,20,176,.2); border-radius: 14px;
+  font-size: .82rem; color: var(--text2); line-height: 1.55;
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.chat-hint-banner b { color: var(--pp); }
+.chat-hint-close { background: none; border: none; cursor: pointer; color: var(--text2); font-size: 1rem; margin-left: auto; padding: 0 4px; flex-shrink: 0; }
+
+/* ══ MENSAJE BIENVENIDA personalizado ══ */
+.msg.bot.welcome { 
+  background: linear-gradient(135deg,rgba(116,20,176,.12),rgba(142,36,170,.06));
+  border-left: 3px solid var(--pp);
+}
+
+/* ══ SCROLL a top suave al navegar ══ */
+.view { scroll-behavior: smooth; }
+</style>
+</head>
+<body>
+
+
+<!-- ══════════════════════════════
+     ONBOARDING — solo primera vez
+══════════════════════════════════ -->
+<div id="onboarding">
+  <div class="ob-box">
+    <div class="ob-logo">
+      <span class="ob-logo-icon">🧠</span>
+      <h1>NEURO-THERAP</h1>
+      <p>Cuéntanos un poco sobre ti para personalizar tu experiencia</p>
+    </div>
+    <div class="ob-progress-wrap">
+      <div class="ob-progress"><div class="ob-progress-fill" id="ob-fill" style="width:0%"></div></div>
+      <div class="ob-progress-label"><span id="ob-label">Pregunta 1 de 15</span><span id="ob-pct">0%</span></div>
+    </div>
+    <div id="ob-steps"></div>
+    <div id="ob-analyzing" class="ob-analyzing" style="display:none">
+      <span class="ob-spin">🌸</span>
+      <h3>Creando tu perfil emocional...</h3>
+      <p>La IA está analizando tus respuestas<br>y preparando tu experiencia personalizada</p>
+    </div>
+    <div id="ob-result" class="ob-result" style="display:none">
+      <span class="ob-res-avatar" id="ob-av">🧠</span>
+      <h2 id="ob-res-title">Tu perfil está listo ✨</h2>
+      <div class="ob-profile-box" id="ob-res-text"></div>
+      <button class="ob-start" onclick="finishOnboarding()">Comenzar mi experiencia →</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="canvas-bg"></canvas>
+<div id="liquid-bg"></div>
+<div class="ripple-wrap" id="ripple-wrap"></div>
+
+<!-- ZEN -->
+<div id="zen-overlay">
+  <div class="zen-circle">🌸</div>
+  <div class="zen-label" id="zen-msg">Inhala... 4 segundos</div>
+  <div class="zen-sub">Sigue el ritmo del círculo</div>
+  <button id="zen-close" onclick="closeZen()">✕ Salir del modo pausa</button>
+</div>
+
+<div class="app">
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+  <!-- PERFIL BURBUJA -->
+  <div class="logo" style="flex-direction:column;align-items:flex-start;gap:0;padding:16px 18px 14px;position:relative">
+    <div style="display:flex;align-items:center;gap:10px;width:100%">
+      <div id="sb-avatar-bubble" style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--pp),#ce93d8);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;border:2px solid rgba(116,20,176,.3);box-shadow:0 2px 10px rgba(116,20,176,.25);transition:.3s;cursor:pointer;overflow:hidden" onclick="toggleAvatarMenu(event)">🧠</div>
+      <div style="flex:1;min-width:0">
+        <div id="sb-user-name" style="font-weight:700;font-size:.88rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Mi cuenta</div>
+        <div style="font-size:.7rem;color:var(--pp);font-weight:600">Toca el avatar ↑</div>
+      </div>
+      <img src="frontend/nt.png" alt="NT" style="width:28px;height:auto;opacity:.6">
+    </div>
+    <!-- Menú desplegable del avatar -->
+    <div id="avatar-dropdown" style="display:none;position:absolute;top:72px;left:14px;z-index:999;background:var(--sidebar);border:1px solid var(--border);border-radius:14px;box-shadow:0 8px 28px rgba(116,20,176,.22);min-width:170px;overflow:hidden;backdrop-filter:blur(12px)">
+      <div onclick="goTo('view-config',null);closeAvatarMenu()" style="padding:11px 18px;display:flex;align-items:center;gap:10px;cursor:pointer;font-size:.85rem;color:var(--text);transition:.2s" onmouseover="this.style.background='rgba(116,20,176,.1)'" onmouseout="this.style.background=''">
+        <i class="fas fa-cog" style="color:var(--pp);width:16px"></i> Configuración
+      </div>
+      <div style="height:1px;background:var(--border);margin:0 10px"></div>
+      <div onclick="goTo('view-profile',null);closeAvatarMenu()" style="padding:11px 18px;display:flex;align-items:center;gap:10px;cursor:pointer;font-size:.85rem;color:var(--text);transition:.2s" onmouseover="this.style.background='rgba(116,20,176,.1)'" onmouseout="this.style.background=''">
+        <i class="fas fa-user-circle" style="color:var(--pp);width:16px"></i> Perfil
+      </div>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" onclick="goTo('view-chat',this)" data-tip="Habla con Therap-IA"><i class="fas fa-home"></i> Inicio</div>
+    <div class="nav-item" onclick="goTo('view-diary',this)" data-tip="Escribe tus pensamientos del día"><i class="fas fa-book-open"></i> Diario</div>
+    <div class="nav-item" onclick="goTo('view-learn',this)" data-tip="Cursos de bienestar emocional"><i class="fas fa-graduation-cap"></i> Aprender</div>
+    <div class="nav-item" onclick="goTo('view-vcall',this)" data-tip="Sesión con un especialista humano"><i class="fas fa-video"></i> Videollamada</div>
+  </nav>
+  <div style="padding:10px 0 6px">
+    <button class="sb-btn" onclick="toggleNight()" id="nightBtn"><i class="fas fa-moon"></i> Modo Noche</button>
+    <button class="sb-btn danger" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Cerrar sesión</button>
+  </div>
+</aside>
+
+<!-- ══ VISTA CHAT ══ -->
+<div class="view active" id="view-chat">
+  <div class="chat-wrap">
+    <div class="chat-main">
+      <div class="chat-header">
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="ch-btn on" id="btn-sb" onclick="toggleSidebar()" data-tip="Abrir/cerrar menú lateral">
+            <i class="fas fa-bars"></i>
+          </button>
+          <span>Therap-IA · Piensa, siente, se diferente</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="color:#4caf50;font-size:.78rem"><i class="fas fa-circle" style="font-size:6px"></i> Conectado</span>
+          <!-- ── BOTÓN VOZ THERAP-IA ── -->
+          <button id="tts-toggle" onclick="toggleTTS()" data-tip="Activar o desactivar la voz de Therap-IA">
+            <i class="fas fa-volume-xmark" id="tts-icon"></i>
+            <span id="tts-label">Voz</span>
+          </button>
+          <button class="ch-btn on" id="btn-rp" onclick="toggleRightPanel()" title="Análisis">
+            <i class="fas fa-chart-pie"></i>
+          </button>
+        </div>
+      </div>
+      <div id="chat-hint-wrap">
+        <div class="chat-hint-banner" id="chat-hint-banner">
+          <span style="font-size:1.1rem;flex-shrink:0">💡</span>
+          <span><b>¿Primera vez aquí?</b> Escribe cómo te sientes o usa el micrófono 🎙️ para hablar. Therap-IA te escucha sin juzgarte. Puedes activar la <b>voz</b> con el botón 🔊 para que también te hable.</span>
+          <button class="chat-hint-close" onclick="dismissHint()" data-tip="Cerrar este mensaje">✕</button>
+        </div>
+      </div>
+      <div id="chat-msgs">
+        <div class="msg bot welcome">¡Hola! 👋 Soy <strong>Therap-IA</strong>, tu acompañante emocional. Estoy aquí para escucharte sin juzgarte. ¿Cómo te sientes en este momento?</div>
+      </div>
+      <div class="input-bar">
+        <button class="icon-btn" onclick="startVoice()"><i class="fas fa-microphone"></i></button>
+        <input type="text" id="user-input" placeholder="Escribe aquí lo que sientes... o usa el 🎙️ micrófono">
+        <button class="send-btn" onclick="sendChat()">
+          <img src="frontend/nt.png" alt="Enviar" style="width:42px;height:auto">
+        </button>
+      </div>
+    </div>
+    <!-- Panel biometría -->
+    <aside class="right-panel" id="right-panel">
+      <div class="rp-title">📊 Análisis en tiempo real</div>
+      <div class="cam-box"><video id="video" autoplay muted playsinline></video></div>
+      <canvas id="radarCanvas" width="254" height="190"></canvas>
+      <div>
+        <div class="bio-row"><span>Ira</span><div class="bio-bar"><div class="bio-fill" id="b-ap" style="width:20%"></div></div></div>
+        <div class="bio-row"><span>Felicidad</span><div class="bio-bar"><div class="bio-fill" id="b-es" style="width:15%;background:linear-gradient(90deg,#e53935,#ef9a9a)"></div></div></div>
+        <div class="bio-row"><span>Tristeza</span><div class="bio-bar"><div class="bio-fill" id="b-en" style="width:50%"></div></div></div>
+        <div class="bio-row"><span>Asco</span><div class="bio-bar"><div class="bio-fill" id="b-en" style="width:50%"></div></div></div>
+        <div class="bio-row"><span>Miedo</span><div class="bio-bar"><div class="bio-fill" id="b-en" style="width:50%"></div></div></div>
+      </div>
+      <div class="coh-badge" id="coh-badge">💡 Comienza a hablar para ver tu análisis emocional.</div>
+    </aside>
+  </div>
+</div>
+
+<!-- ══ VISTA DIARIO ══ -->
+<div class="view" id="view-diary">
+  <div class="diary-layout">
+    <div class="diary-editor">
+      <h2> Mi Diario</h2>
+      <p style="color:var(--text2);font-size:.85rem;margin-bottom:14px">Escribe libremente. La IA aprenderá de ti sin juzgarte.</p>
+      <textarea id="diary-input" placeholder="¿Cómo te sientes hoy? ¿Qué pensaste? ¿Qué viviste?..."></textarea>
+      <button class="diary-save-btn" onclick="saveDiary()">Guardar diario</button>
+      <canvas id="wordCloudCanvas"></canvas>
+      <div class="word-insight" id="word-insight"></div>
+    </div>
+    <div class="diary-history">
+      <h3> Historial</h3>
+      <div id="diary-list"><p style="color:var(--text2);font-size:.8rem">Aún no hay diario.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ VISTA APRENDER ══ -->
+<div class="view" id="view-learn">
+  <div class="learn-wrap">
+    <h2> Cursos de Bienestar</h2>
+    <p class="sub">Aprende a tu ritmo. La IA adapta el contenido a tu perfil emocional.</p>
+    <div class="courses-grid" id="courses-grid"></div>
+  </div>
+  <!-- Detalle de curso -->
+  <div class="course-detail" id="course-detail">
+    <div class="course-box">
+      <button class="close-btn" onclick="closeCourse()">✕</button>
+      <h3 id="cd-title"></h3>
+      <p id="cd-desc"></p>
+      <div id="cd-lessons"></div>
+      <button class="ask-ia-btn" onclick="askCourseIA()">🤖 Preguntarle a la IA sobre este tema</button>
+      <div id="course-ai-resp"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ VISTA PERFIL ══ -->
+<div class="view" id="view-profile">
+  <div class="profile-wrap">
+    <h2 style="color:var(--pp);margin-bottom:18px">👤 Mi Perfil</h2>
+    <div class="profile-header">
+      <div class="avatar-area">
+        <div class="avatar-circle" id="avatar-display" onclick="toggleAvatarPicker()" style="overflow:hidden">🧠</div>
+        <small style="color:var(--text2);font-size:.75rem">Toca para cambiar emoji</small>
+        <!-- Subida de foto -->
+        <label for="profile-photo-input" style="cursor:pointer;margin-top:4px;padding:7px 16px;border-radius:20px;border:1.5px solid var(--border);background:rgba(116,20,176,.07);color:var(--pp);font-size:.78rem;display:flex;align-items:center;gap:6px;transition:.2s" onmouseover="this.style.background='rgba(116,20,176,.15)'" onmouseout="this.style.background='rgba(116,20,176,.07)'">
+          <i class="fas fa-camera"></i> Subir foto
+        </label>
+        <input type="file" id="profile-photo-input" accept="image/*" style="display:none" onchange="handleProfilePhoto(this)">
+        <div class="avatar-picker" id="avatar-picker">
+          🧠🦋🌸🦄🐉🌊🔥⚡🌙🌟🎯🧘🦁🐺🦊🎭🌈🍃💜🧬
+        </div>
+      </div>
+      <div class="profile-info">
+        <h2 id="profile-name">Usuario</h2>
+        <p id="profile-email"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="601513150112090f200e0515120f1408051201104e030f0d">[email&#160;protected]</a></p>
+        <div class="streak-badge">🔥 <span id="streak-num">0</span> días seguidos</div>
+        <div style="margin-top:12px;font-size:.82rem;color:var(--text2)">
+          Nivel emocional: <strong style="color:var(--pp)" id="profile-level">Principiante</strong>
+        </div>
+        <div class="progress-bar-bg" style="margin-top:6px;max-width:200px">
+          <div class="progress-bar-fill" id="level-bar" style="width:15%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="profile-grid">
+      <div class="profile-card">
+        <h4>🏅 Medallas de Cursos</h4>
+        <div class="medals-grid" id="course-medals"></div>
+      </div>
+      <div class="profile-card">
+        <h4>⭐ Medallas de Logros</h4>
+        <div class="medals-grid" id="achievement-medals"></div>
+      </div>
+      <div class="profile-card" style="grid-column:span 2">
+        <h4>📊 Estadísticas de Sesión</h4>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px">
+          <div style="text-align:center"><div style="font-size:1.6rem;font-weight:700;color:var(--pp)" id="stat-msgs">0</div><div style="font-size:.75rem;color:var(--text2)">Mensajes</div></div>
+          <div style="text-align:center"><div style="font-size:1.6rem;font-weight:700;color:var(--pp)" id="stat-diary">0</div><div style="font-size:.75rem;color:var(--text2)">mensajes del diario</div></div>
+          <div style="text-align:center"><div style="font-size:1.6rem;font-weight:700;color:var(--pp)" id="stat-courses">0</div><div style="font-size:.75rem;color:var(--text2)">Cursos vistos</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ VISTA CONFIGURACIÓN ══ -->
+<div class="view" id="view-config">
+  <div class="config-wrap">
+    <h2>⚙️ Configuración</h2>
+    <div class="config-card">
+      <h4>🎨 Color del Chat</h4>
+      <div class="color-swatches" id="color-swatches"></div>
+    </div>
+    <div class="config-card">
+      <h4>🔊 Voz de Therap-IA (ElevenLabs)</h4>
+      <div class="cfg-row">
+        <span>Respuestas en voz</span>
+        <div class="toggle" id="tts-cfg-toggle" onclick="toggleTTSCfg(this)"><div class="toggle-k"></div></div>
+      </div>
+      <div class="cfg-row" style="flex-direction:column;align-items:flex-start;gap:6px">
+        <span style="font-size:.78rem;color:var(--text2)">La voz se activa/desactiva también desde el chat con el botón 🔊</span>
+      </div>
+    </div>
+    <div class="config-card">
+      <h4>🌙 Apariencia</h4>
+      <div class="cfg-row"><span>Modo noche</span><div class="toggle" id="night-toggle" onclick="toggleNight()"><div class="toggle-k"></div></div></div>
+      <div class="cfg-row"><span>Fondo líquido animado</span><div class="toggle on" id="bg-toggle" onclick="toggleLiqBg(this)"><div class="toggle-k"></div></div></div>
+    </div>
+    <div class="config-card">
+      <h4>🌐 Redes Sociales</h4>
+      <div class="social-links">
+        <a class="social-link" href="#"><i class="fab fa-instagram"></i> Instagram</a>
+        <a class="social-link" href="#"><i class="fab fa-tiktok"></i> TikTok</a>
+        <a class="social-link" href="#"><i class="fab fa-twitter"></i> Twitter/X</a>
+        <a class="social-link" href="#"><i class="fab fa-facebook"></i> Facebook</a>
+        <a class="social-link" href="#"><i class="fab fa-youtube"></i> YouTube</a>
+      </div>
+    </div>
+    <div class="config-card">
+      <h4>📄 Términos y Condiciones</h4>
+      <div class="terms-box">
+        Neuro-Therap es una herramienta de apoyo emocional y NO sustituye la atención profesional de salud mental. Toda la información proporcionada es confidencial y no será compartida con terceros sin consentimiento del usuario. El uso de esta plataforma implica aceptar que los datos de sesión son utilizados de forma anónima para mejorar el servicio. En caso de emergencia emocional o crisis, contacte a un profesional de salud o llame a la línea de crisis de su país. Anthropic, OpenAI y sus modelos de lenguaje son utilizados para generar respuestas de apoyo emocional. Versión 2.1.0 · Neuro-Therap © 2025.
+      </div>
+    </div>
+    <div class="config-card">
+      <h4>🔧 Sesión</h4>
+      <div class="cfg-row"><span>Mensajes enviados</span><span style="color:var(--pp)" id="cfg-msgs">0</span></div>
+      <div class="cfg-row"><span>Emoción predominante</span><span style="color:var(--pp)" id="cfg-emotion">—</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ EXPERIENCE: TEST PERSONALIDAD ══ -->
+<div class="view" id="view-test">
+  <div class="test-wrap">
+    <h2>🧬 Test de Personalidad</h2>
+    <p class="sub">La IA genera preguntas únicas para conocerte mejor. Nunca se repetirán.</p>
+    <button class="gen-test-btn" onclick="generateTest()">✨ Generar nuevo test</button>
+    <div id="test-questions"></div>
+    <div id="test-result"></div>
+  </div>
+</div>
+
+<!-- ══ EXPERIENCE: JUEGO PREGUNTAS ══ -->
+<div class="view" id="view-qgame">
+  <div class="qgame-wrap">
+    <h2>🎲 ¿Qué opción elegirías?</h2>
+    <p class="sub">Preguntas generadas por IA — divertidas, únicas y con propósito psicológico.</p>
+    <button id="gen-q-btn" onclick="generateQuestion()">🎯 Nueva pregunta</button>
+    <div class="q-card" id="q-card" style="display:none">
+      <div class="q-emoji" id="q-emoji">🤔</div>
+      <div class="q-text" id="q-text">Cargando...</div>
+      <div class="q-options" id="q-opts"></div>
+      <button class="q-next-btn" id="q-next" onclick="generateQuestion()">Siguiente →</button>
+      <div class="q-analysis" id="q-analysis"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ JUEGOS ANTI-ESTRÉS ══ -->
+<div class="view" id="view-games">
+  <div class="games-wrap">
+    <h2>🎮 Juegos para el Estrés</h2>
+    <div class="games-tabs">
+      <div class="g-tab active" onclick="switchGame('popit',this)">🌸 Pop-It Loto</div>
+      <div class="g-tab" onclick="switchGame('fidget',this)">🌀 Fidget Spinner</div>
+      <div class="g-tab" onclick="switchGame('slime',this)">🟢 Slime</div>
+    </div>
+
+    <!-- POP-IT LOTO -->
+    <div class="game-panel active" id="g-popit">
+      <p style="color:var(--text2);font-size:.85rem">Presiona cada pétalo para liberarlo. ¡Relájate!</p>
+      <div class="lotus-popit">
+        <svg id="lotus-svg" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <button onclick="resetPopit()" style="padding:9px 22px;border:1.5px solid var(--border);border-radius:20px;background:none;color:var(--text);cursor:pointer;font-family:inherit">🔄 Reiniciar</button>
+    </div>
+
+    <!-- FIDGET -->
+    <div class="game-panel" id="g-fidget">
+      <p style="color:var(--text2);font-size:.85rem">Toca el spinner para hacerlo girar. Mantén el ritmo.</p>
+      <div class="fidget-area">
+        <canvas id="fidget-canvas" width="280" height="280"></canvas>
+        <div class="fidget-hint" id="fidget-hint">Haz clic para girar</div>
+      </div>
+    </div>
+
+    <!-- SLIME -->
+    <div class="game-panel" id="g-slime">
+      <p style="color:var(--text2);font-size:.85rem">Mueve el ratón sobre el slime para estrujarlo.</p>
+      <div class="slime-area">
+        <canvas id="slime-canvas" width="380" height="280"></canvas>
+        <div class="slime-hint">Arrastra sobre el slime para interactuar</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══ VISTA VIDEOLLAMADA ══ -->
+<div class="view" id="view-vcall">
+
+  <!-- SALA ACTIVA (cuando hay llamada en curso) -->
+  <div class="vcall-room" id="vcall-room" style="display:none;flex:1;flex-direction:row">
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+      <div class="vcall-room-top">
+        <div><h4 id="sala-titulo">Sesión con Psicólogo</h4><p id="sala-sub">Conectando...</p></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span id="call-timer" style="color:rgba(255,255,255,.7);font-size:.78rem;font-family:monospace">00:00</span>
+          <button onclick="salirSala()" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;padding:6px 14px;border-radius:12px;cursor:pointer;font-family:inherit;font-size:.78rem">✕ Salir</button>
+        </div>
+      </div>
+      <!-- CÁMARAS DUAL -->
+      <div class="vcall-cameras">
+        <div class="cam-feed" id="cam-especialista">
+          <video id="video-especialista" autoplay playsinline></video>
+          <div class="cam-label">Dr. Especialista</div>
+          <div class="cam-status"></div>
+        </div>
+        <div class="cam-feed" id="cam-usuario">
+          <video id="video-usuario" autoplay muted playsinline></video>
+          <div class="cam-label">Tú</div>
+          <div class="cam-status" style="background:#2196f3;box-shadow:0 0 8px #2196f3"></div>
+        </div>
+      </div>
+      <!-- CONTROLES -->
+      <div class="vcall-controls">
+        <button class="vctrl gray" id="btn-mic" onclick="toggleMicCall()" title="Micrófono"><i class="fas fa-microphone" id="ico-mic"></i></button>
+        <button class="vctrl gray" id="btn-cam" onclick="toggleCamCall()" title="Cámara"><i class="fas fa-video" id="ico-cam"></i></button>
+        <button class="vctrl red" onclick="salirSala()" title="Colgar"><i class="fas fa-phone-slash"></i></button>
+        <button class="vctrl gray" onclick="toggleScreen()" title="Compartir pantalla"><i class="fas fa-desktop"></i></button>
+        <button class="vctrl gray" id="btn-rec" onclick="toggleAnalysis()" title="Análisis emocional"><i class="fas fa-brain"></i></button>
+      </div>
+    </div>
+    <!-- PANEL ANÁLISIS EMOCIONAL -->
+    <div class="vcall-analysis" id="vcall-analysis">
+      <div class="emo-title"><i class="fas fa-brain"></i> Análisis Emocional en Vivo</div>
+      <div style="font-size:.73rem;color:var(--text2);margin-top:-8px">Detectado por cámara y audio</div>
+
+      <div class="emo-bar-wrap">
+        <div class="emo-label-row"><span> Calma</span><span id="pct-calm">0%</span></div>
+        <div class="emo-bar"><div class="emo-fill calm" id="fill-calm" style="width:0%"></div></div>
+        <div class="emo-label-row"><span> Ansiedad</span><span id="pct-anx">0%</span></div>
+        <div class="emo-bar"><div class="emo-fill anxiety" id="fill-anx" style="width:0%"></div></div>
+        <div class="emo-label-row"><span> Tristeza</span><span id="pct-sad">0%</span></div>
+        <div class="emo-bar"><div class="emo-fill sadness" id="fill-sad" style="width:0%"></div></div>
+        <div class="emo-label-row"><span> Estrés</span><span id="pct-str">0%</span></div>
+        <div class="emo-bar"><div class="emo-fill stress" id="fill-str" style="width:0%"></div></div>
+        <div class="emo-label-row"><span> Enfoque</span><span id="pct-foc">0%</span></div>
+        <div class="emo-bar"><div class="emo-fill focus" id="fill-foc" style="width:0%"></div></div>
+      </div>
+
+      <div class="vcall-insight">
+        <strong>💡 Observación IA</strong>
+        <span id="vcall-obs">El análisis comenzará cuando inicies la llamada.</span>
+      </div>
+
+      <div>
+        <div class="emo-title" style="margin-bottom:8px"><i class="fas fa-comment-dots"></i> Transcripción</div>
+        <div class="vcall-transcript" id="vcall-transcript">
+          <div class="transcript-line" style="color:var(--text2);font-style:italic">La transcripción aparecerá aquí...</div>
+        </div>
+      </div>
+
+      <div style="padding:12px;background:rgba(116,20,176,.07);border-radius:12px;border:1px solid var(--border)">
+        <div style="font-size:.72rem;color:var(--pp);font-weight:700;margin-bottom:6px">📊 Sesión</div>
+        <div style="font-size:.74rem;color:var(--text2);display:flex;flex-direction:column;gap:4px">
+          <span>Duración: <strong id="dur-label" style="color:var(--pp)">00:00</strong></span>
+          <span>Emoción dominante: <strong id="dom-emo" style="color:var(--pp)">—</strong></span>
+          <span>Nivel de apertura: <strong id="apertura-label" style="color:var(--pp)">—</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOBBY (cuando no hay llamada) -->
+  <div id="vcall-lobby" style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+    <div class="vcall-header">
+      <h3>📹 Videollamada con Especialista</h3>
+      <p>Sesiones de acompañamiento profesional. Toda la información es confidencial.</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="vcall-tabs">
+      <button class="vcall-tab active" onclick="switchVTab('psicologos',this)"> Especialistas</button>
+      <button class="vcall-tab" onclick="switchVTab('citas',this)"> Mis Citas</button>
+      <button class="vcall-tab" onclick="switchVTab('solicitar',this)"> Solicitar</button>
+    </div>
+
+    <!-- TAB ESPECIALISTAS -->
+    <div class="vcall-content" id="vtab-psicologos">
+      <div class="psico-grid" id="psico-grid"></div>
+    </div>
+
+    <!-- TAB CITAS -->
+    <div class="vcall-content" id="vtab-citas" style="display:none">
+      <div id="citas-list"></div>
+    </div>
+
+    <!-- TAB SOLICITAR -->
+    <div class="vcall-content" id="vtab-solicitar" style="display:none">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;max-width:520px">
+        <h4 style="color:var(--pp);margin-bottom:16px;font-size:.95rem"> Solicitar Cita</h4>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <label style="font-size:.72rem;font-weight:700;color:var(--text2)">ESPECIALISTA</label>
+            <select id="cita-psico" style="padding:9px 12px;border-radius:10px;border:1.5px solid var(--input-border);background:var(--input-bg);color:var(--text);font-family:inherit;font-size:.84rem;outline:none">
+              <option value="">Seleccionar...</option>
+            </select>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <label style="font-size:.72rem;font-weight:700;color:var(--text2)">TIPO DE SESIÓN</label>
+            <select id="cita-tipo" style="padding:9px 12px;border-radius:10px;border:1.5px solid var(--input-border);background:var(--input-bg);color:var(--text);font-family:inherit;font-size:.84rem;outline:none">
+              <option>Sesión individual</option>
+              <option>Evaluación inicial</option>
+              <option>Seguimiento emocional</option>
+              <option>Crisis / Urgente</option>
+            </select>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <label style="font-size:.72rem;font-weight:700;color:var(--text2)">FECHA</label>
+            <input type="date" id="cita-fecha" style="padding:9px 12px;border-radius:10px;border:1.5px solid var(--input-border);background:var(--input-bg);color:var(--text);font-family:inherit;font-size:.84rem;outline:none">
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <label style="font-size:.72rem;font-weight:700;color:var(--text2)">HORA</label>
+            <select id="cita-hora" style="padding:9px 12px;border-radius:10px;border:1.5px solid var(--input-border);background:var(--input-bg);color:var(--text);font-family:inherit;font-size:.84rem;outline:none">
+              <option>09:00 AM</option><option>10:00 AM</option><option>11:00 AM</option>
+              <option>12:00 PM</option><option>03:00 PM</option><option>04:00 PM</option>
+              <option>05:00 PM</option><option>06:00 PM</option>
+            </select>
+          </div>
+          <div style="grid-column:span 2;display:flex;flex-direction:column;gap:5px">
+            <label style="font-size:.72rem;font-weight:700;color:var(--text2)">MOTIVO</label>
+            <textarea id="cita-motivo" rows="3" placeholder="Describe brevemente lo que quieres trabajar..." style="padding:9px 12px;border-radius:10px;border:1.5px solid var(--input-border);background:var(--input-bg);color:var(--text);font-family:inherit;font-size:.84rem;outline:none;resize:none"></textarea>
+          </div>
+        </div>
+        <button onclick="solicitarCita()" style="margin-top:14px;padding:11px 26px;background:linear-gradient(135deg,var(--pp),var(--ap));color:#fff;border:none;border-radius:20px;cursor:pointer;font-family:inherit;font-size:.86rem;font-weight:700;transition:.25s;box-shadow:0 4px 14px rgba(116,20,176,.3)">
+          <i class="fas fa-calendar-check"></i> Enviar Solicitud
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<!-- ══ TOAST ══ -->
+<div id="nt-toast"><span id="toast-icon">✅</span><span id="toast-msg"></span></div>
+
+<!-- ══ MODAL CERRAR SESIÓN ══ -->
+<div id="logout-modal">
+  <div class="logout-box">
+    <div style="font-size:2.5rem;margin-bottom:12px">👋</div>
+    <h3>¿Cerrar sesión?</h3>
+    <p>Tu progreso de hoy quedará guardado. Puedes volver cuando quieras.</p>
+    <div class="logout-btns">
+      <button class="btn-lo-cancel" onclick="closeLogoutModal()">Cancelar</button>
+      <button class="btn-lo-confirm" onclick="confirmLogout()">Sí, salir</button>
+    </div>
+  </div>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ══════════════════════════════
+//   ESTADO GLOBAL
+// ══════════════════════════════
+const API = "http://127.0.0.1:8000";
+// Sincronizar tema con el login (lee la preferencia guardada por login.html)
+let nightMode = localStorage.getItem('neuro_theme') === 'night';
+// ── Emoción facial detectada por cámara (se actualiza cada 5s) ──
+let currentFaceEmotion = 'neutral';
+let faceLoopInterval = null;
+if(nightMode){
+  document.body.classList.add('night');
+}
+let msgCount = 0;
+let diaryCount = 0;
+let coursesViewed = 0;
+let wordFreq = {};
+let emotionHistory = [];
+let diaryEntries = [];
+let streak = parseInt(localStorage.getItem('nt_streak')||'1');
+let currentCourse = null;
+let currentAvatar = localStorage.getItem('nt_avatar')||'🧠';
+
+// ══════════════════════════════
+//   NAVEGACIÓN
+// ══════════════════════════════
+function goTo(id, el) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(el) el.classList.add('active');
+  if(id==='view-diary') renderWordCloud();
+  if(id==='view-games') { buildLotusPop(); initFidget(); initSlime(); }
+}
+function getNav(el){ return el; }
+function toggleExp(el){
+  const sub = document.getElementById('exp-sub');
+  const arr = document.getElementById('exp-arrow');
+  sub.classList.toggle('open');
+  arr.style.transform = sub.classList.contains('open') ? 'rotate(180deg)' : '';
+}
+
+// ══════════════════════════════
+//   MODO NOCHE
+// ══════════════════════════════
+function toggleNight(){
+  nightMode=!nightMode;
+  document.body.classList.toggle('night',nightMode);
+  const btn=document.getElementById('nightBtn');
+  btn.innerHTML=nightMode?'<i class="fas fa-sun"></i> Modo Día':'<i class="fas fa-moon"></i> Modo Noche';
+  const t=document.getElementById('night-toggle');
+  if(t) t.classList.toggle('on',nightMode);
+  drawRadar();
+}
+function toggleLiqBg(el){
+  el.classList.toggle('on');
+  document.getElementById('liquid-bg').style.opacity=el.classList.contains('on')?'.18':'0';
+}
+// ══ TOAST ══
+let _toastTO = null;
+function showToast(msg, icon='✅') {
+  const t = document.getElementById('nt-toast');
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-icon').textContent = icon;
+  t.classList.add('show');
+  clearTimeout(_toastTO);
+  _toastTO = setTimeout(()=>t.classList.remove('show'), 3200);
+}
+
+// ══ LOGOUT CON MODAL ══
+function logout() {
+  document.getElementById('logout-modal').classList.add('open');
+}
+function closeLogoutModal() {
+  document.getElementById('logout-modal').classList.remove('open');
+}
+async function confirmLogout() {
+  try {
+    // Intentar sign out de Firebase si está cargado
+    if (window._fbAuth && window._fbSignOut) {
+      await window._fbSignOut(window._fbAuth);
+    }
+  } catch(e) { console.warn('Firebase signout:', e); }
+  localStorage.removeItem('nt_uid');
+  localStorage.removeItem('nt_nombre');
+  localStorage.removeItem('nt_rol');
+  window.location.href = '/';
+}
+
+// ══ HINT PRIMERA VEZ ══
+function dismissHint() {
+  const h = document.getElementById('chat-hint-banner');
+  if(h){ h.style.opacity='0'; h.style.transform='translateY(-8px)'; setTimeout(()=>h.remove(),300); }
+  localStorage.setItem('nt_hint_dismissed','1');
+}
+
+// ══════════════════════════════
+//   TTS — THERAP-IA VOICE (ElevenLabs)
+// ══════════════════════════════
+let ttsEnabled = localStorage.getItem('nt_tts') === 'true';
+let ttsAudio   = null;   // Audio element activo
+let ttsMsgEl   = null;   // Burbuja que está hablando
+
+function toggleTTS(){
+  ttsEnabled = !ttsEnabled;
+  localStorage.setItem('nt_tts', ttsEnabled);
+  _applyTTSUI();
+  if(!ttsEnabled) _stopCurrentAudio();
+}
+function toggleTTSCfg(el){
+  el.classList.toggle('on');
+  ttsEnabled = el.classList.contains('on');
+  localStorage.setItem('nt_tts', ttsEnabled);
+  _applyTTSUI();
+  if(!ttsEnabled) _stopCurrentAudio();
+}
+function _applyTTSUI(){
+  const btn   = document.getElementById('tts-toggle');
+  const icon  = document.getElementById('tts-icon');
+  const label = document.getElementById('tts-label');
+  const cfg   = document.getElementById('tts-cfg-toggle');
+  if(ttsEnabled){
+    btn.classList.add('active');
+    icon.className  = 'fas fa-volume-high';
+    label.textContent = 'Voz ON';
+    if(cfg) cfg.classList.add('on');
+  } else {
+    btn.classList.remove('active');
+    icon.className  = 'fas fa-volume-xmark';
+    label.textContent = 'Voz';
+    if(cfg) cfg.classList.remove('on');
+  }
+}
+function _stopCurrentAudio(){
+  if(ttsAudio){ ttsAudio.pause(); ttsAudio=null; }
+  if(ttsMsgEl){ ttsMsgEl.classList.remove('speaking'); ttsMsgEl=null; }
+  document.querySelectorAll('.msg-play-btn.playing').forEach(b=>{
+    b.innerHTML='<i class="fas fa-play"></i> Escuchar';
+    b.classList.remove('playing');
+  });
+}
+
+/**
+ * Reproduce el texto de una burbuja bot via /tts
+ * @param {string} text - Texto a sintetizar
+ * @param {HTMLElement} msgEl - Burbuja del mensaje
+ * @param {HTMLElement} [playBtn] - Botón play de la burbuja (opcional)
+ */
+async function speakText(text, msgEl, playBtn){
+  // Si ya está reproduciendo esta misma burbuja → pausar
+  if(ttsAudio && ttsMsgEl === msgEl){
+    _stopCurrentAudio();
+    return;
+  }
+  _stopCurrentAudio();
+
+  if(playBtn){
+    playBtn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Cargando...';
+    playBtn.classList.add('playing');
+  }
+  msgEl.classList.add('speaking');
+  ttsMsgEl = msgEl;
+
+  try {
+    const res = await fetch(API+'/tts',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ text: text.trim() })
+    });
+    if(!res.ok) throw new Error('TTS error '+res.status);
+    const blob = await res.blob();
+    const url  = URL.createObjectURL(blob);
+    ttsAudio   = new Audio(url);
+    ttsAudio.play();
+    if(playBtn) playBtn.innerHTML='<i class="fas fa-stop"></i> Detener';
+    ttsAudio.onended = ()=>{
+      _stopCurrentAudio();
+      URL.revokeObjectURL(url);
+    };
+    ttsAudio.onerror = ()=>{
+      _stopCurrentAudio();
+      URL.revokeObjectURL(url);
+    };
+  } catch(e){
+    console.warn('[TTS]', e);
+    _stopCurrentAudio();
+    if(playBtn){
+      playBtn.innerHTML='<i class="fas fa-play"></i> Escuchar';
+      playBtn.classList.remove('playing');
+    }
+  }
+}
+
+// ══════════════════════════════
+//   CHAT
+// ══════════════════════════════
+document.getElementById('user-input').addEventListener('keypress',e=>{if(e.key==='Enter')sendChat()});
+
+function addMsg(text,type){
+  const c=document.getElementById('chat-msgs');
+  const d=document.createElement('div');
+  d.className='msg '+type;
+  d.innerText=text;
+
+  // ── Botón "Escuchar" solo en burbujas de la IA ──
+  if(type==='bot' && text && !text.includes('está escribiendo')){
+    const playBtn = document.createElement('button');
+    playBtn.className = 'msg-play-btn';
+    playBtn.innerHTML = '<i class="fas fa-play"></i> Escuchar';
+    playBtn.onclick = ()=> speakText(text, d, playBtn);
+    d.appendChild(document.createElement('br'));
+    d.appendChild(playBtn);
+  }
+
+  c.appendChild(d); c.scrollTop=c.scrollHeight; return d;
+}
+
+async function sendChat(){
+  const inp=document.getElementById('user-input');
+  const text=inp.value.trim(); if(!text) return;
+  addMsg(text,'user'); inp.value='';
+  msgCount++; updateStats();
+  trackWords(text);
+  checkForCrisis(text);
+
+  const typing=addMsg('','bot');
+  typing.innerHTML = 'Therap-IA está escribiendo <span class="typing-dots"><span></span><span></span><span></span></span>';
+  typing.style.opacity='.7';
+
+  // Construir historial para memoria de la IA
+  const history = Array.from(document.querySelectorAll('#chat-msgs .msg')).map(m=>{
+    // Clonar para obtener texto sin el botón play
+    const clone = m.cloneNode(true);
+    clone.querySelectorAll('button,br').forEach(el=>el.remove());
+    return {
+      emisor: m.classList.contains('user') ? 'usuario' : 'ia',
+      texto: clone.innerText.trim()
+    };
+  }).filter(m => m.texto && !m.texto.includes('está escribiendo'));
+
+  // Incluir perfil del onboarding si existe
+  const userProfile = localStorage.getItem('nt_user_profile') || '';
+  const systemContext = userProfile
+    ? `Contexto del usuario (de su evaluación inicial): ${userProfile.slice(0,200)}`
+    : '';
+
+  try{
+    const r=await fetch(API+'/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        user_id: localStorage.getItem('nt_uid') || 'usuario_demo',
+        message: systemContext ? `[${systemContext}] ${text}` : text,
+        history: history,
+        emotion: currentFaceEmotion
+      })
+    });
+    const d=await r.json();
+    typing.remove();
+    const botMsg = addMsg(d.response||'No pude responder.','bot');
+    triggerRipple(); updateBio(text);
+
+    // ── AUTO-SPEAK si TTS está activo ──
+    if(ttsEnabled && d.response){
+      const playBtn = botMsg.querySelector('.msg-play-btn');
+      speakText(d.response, botMsg, playBtn);
+    }
+
+    // Indicador visual de cambio de fase
+    if(d.fase==='terapia' && msgCount===8){
+      const fm=addMsg('✨ Gracias por contarme todo esto. A partir de ahora trabajaremos juntos en lo que necesitas.','bot');
+      fm.style.background='linear-gradient(135deg,rgba(116,20,176,.15),rgba(142,36,170,.08))';
+      fm.style.fontStyle='italic';fm.style.fontSize='.82rem';
+    }
+
+    try{
+      const er=await fetch(API+'/emotion',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+      const ed=await er.json();
+      if(ed.emotion){ updateLiquid(ed.emotion); trackEmotion(ed.emotion); }
+    }catch(_){}
+  }catch(e){ typing.remove(); addMsg('No pude conectarme con el servidor.','bot'); }
+}
+
+function startVoice(){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R){alert('Tu navegador no soporta voz');return;}
+  const r=new R(); r.lang='es-ES'; r.start();
+  r.onresult=e=>{document.getElementById('user-input').value=e.results[0][0].transcript;sendChat();};
+}
+
+// ══════════════════════════════
+//   MENÚ AVATAR SIDEBAR
+// ══════════════════════════════
+function toggleAvatarMenu(e){
+  e.stopPropagation();
+  const m = document.getElementById('avatar-dropdown');
+  m.style.display = m.style.display === 'none' ? 'block' : 'none';
+}
+function closeAvatarMenu(){
+  const m = document.getElementById('avatar-dropdown');
+  if(m) m.style.display = 'none';
+}
+document.addEventListener('click', ()=> closeAvatarMenu());
+
+// ══════════════════════════════
+//   FOTO DE PERFIL
+// ══════════════════════════════
+function handleProfilePhoto(input){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const dataUrl = e.target.result;
+    // Aplicar foto al avatar-circle en perfil
+    const circle = document.getElementById('avatar-display');
+    if(circle){
+      circle.style.backgroundImage = `url('${dataUrl}')`;
+      circle.style.backgroundSize = 'cover';
+      circle.style.backgroundPosition = 'center';
+      circle.textContent = '';
+    }
+    // Aplicar foto al avatar burbuja del sidebar
+    const sbAv = document.getElementById('sb-avatar-bubble');
+    if(sbAv){
+      sbAv.style.backgroundImage = `url('${dataUrl}')`;
+      sbAv.style.backgroundSize = 'cover';
+      sbAv.style.backgroundPosition = 'center';
+      sbAv.textContent = '';
+    }
+    localStorage.setItem('nt_user_avatar_photo', dataUrl);
+    showToast('¡Foto de perfil actualizada! 📸', '✅');
+  };
+  reader.readAsDataURL(file);
+}
+
+// ══════════════════════════════
+//   DETECCIÓN DE CRISIS → ZEN AUTO
+// ══════════════════════════════
+const CRISIS_WORDS = ['no puedo más','quiero morirme','me quiero morir','me voy a matar','suicidio','suicidarme','ya no quiero vivir','no vale la pena','pánico total','crisis','ataque de pánico','me estoy ahogando','ya no aguanto','desaparecer','nunca va a mejorar','todo está mal','estoy en crisis','auxilio','ayuda ya','no quiero seguir','me quiero ir'];
+
+function checkForCrisis(text){
+  const lower = text.toLowerCase();
+  const isCrisis = CRISIS_WORDS.some(w => lower.includes(w));
+  if(isCrisis){
+    // Mostrar mensaje de crisis antes de abrir zen
+    const crisisMsg = addMsg('💜 Detecto que estás pasando por un momento muy difícil. Voy a guiarte con un ejercicio de respiración para que te sientas más calmado/a. Estoy aquí contigo.', 'bot');
+    crisisMsg.style.background = 'linear-gradient(135deg,rgba(116,20,176,.18),rgba(142,36,170,.1))';
+    crisisMsg.style.borderLeft = '3px solid var(--pp)';
+    // Abrir zen automáticamente después de 1.5s
+    setTimeout(()=>{ openZen(); }, 1500);
+  }
+}
+
+
+function updateBio(text){
+  const w=text.split(' ').length;
+  const ap=Math.min(100,(msgCount/15)*100);
+  const es=text.match(/ansied|estres|agobio|miedo|pánico|mal|terrible/gi)?Math.min(100,30+w*3):Math.max(10,25);
+  const en=Math.min(100,40+w*2);
+  document.getElementById('b-ap').style.width=ap+'%';
+  document.getElementById('b-es').style.width=es+'%';
+  document.getElementById('b-en').style.width=en+'%';
+  const badge=document.getElementById('coh-badge');
+  badge.textContent = msgCount>=7 ? ' Sesión profunda. Has logrado expresar emociones guardadas.' :
+    msgCount>=3 ? ` Llevas ${msgCount} mensajes. Cada palabra es un paso hacia ti.` :
+    ' Sigue hablando para ver tu análisis.';
+  drawRadar(ap,es,en);
+}
+
+function drawRadar(ap=20,es=15,en=50){
+  const cv=document.getElementById('radarCanvas'); if(!cv) return;
+  const ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height,cx=W/2,cy=H/2,r=Math.min(W,H)/2-22;
+  ctx.clearRect(0,0,W,H);
+  const gc=nightMode?'rgba(200,150,255,.12)':'rgba(116,20,176,.1)';
+  const lc=nightMode?'#ce93d8':'#7414b0';
+  for(let i=1;i<=4;i++){
+    ctx.beginPath();ctx.strokeStyle=gc;ctx.lineWidth=1;
+    const pr=r*(i/4);
+    for(let a=0;a<3;a++){const ang=(a*(2*Math.PI/3))-Math.PI/2;const x=cx+pr*Math.cos(ang),y=cy+pr*Math.sin(ang);a===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.closePath();ctx.stroke();
+  }
+  const lbls=['Apertura','Estrés','Enfoque'],vals=[ap/100,es/100,en/100];
+  const cols=['rgba(116,20,176,.7)','rgba(229,57,53,.7)','rgba(33,150,243,.7)'];
+  lbls.forEach((l,i)=>{
+    const ang=(i*(2*Math.PI/3))-Math.PI/2;
+    ctx.beginPath();ctx.strokeStyle=gc;ctx.moveTo(cx,cy);ctx.lineTo(cx+r*Math.cos(ang),cy+r*Math.sin(ang));ctx.stroke();
+    ctx.fillStyle=lc;ctx.font='10px Segoe UI';ctx.textAlign='center';
+    ctx.fillText(l,cx+(r+15)*Math.cos(ang),cy+(r+15)*Math.sin(ang));
+  });
+  ctx.beginPath();
+  vals.forEach((v,i)=>{const ang=(i*(2*Math.PI/3))-Math.PI/2;const x=cx+r*v*Math.cos(ang),y=cy+r*v*Math.sin(ang);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+  ctx.closePath();ctx.fillStyle='rgba(116,20,176,.15)';ctx.fill();ctx.strokeStyle='#7414b0';ctx.lineWidth=2;ctx.stroke();
+  vals.forEach((v,i)=>{const ang=(i*(2*Math.PI/3))-Math.PI/2;ctx.beginPath();ctx.arc(cx+r*v*Math.cos(ang),cy+r*v*Math.sin(ang),5,0,Math.PI*2);ctx.fillStyle=cols[i];ctx.fill();});
+}
+
+// ══════════════════════════════
+//   FONDO LÍQUIDO
+// ══════════════════════════════
+const eGrad={anxiety:{g1:'#1a3a2a',g2:'#0d2233',g3:'#1a2a3a'},sadness:{g1:'#f0c070',g2:'#e8a060',g3:'#f0d0a0'},anger:{g1:'#3a1515',g2:'#2a1010',g3:'#3a2020'},joy:{g1:'#b4f0b4',g2:'#f0f0b4',g3:'#b4d8f0'},neutral:{g1:'#c9b4f0',g2:'#b4c8f0',g3:'#f0b4d8'},fear:{g1:'#2a2a3a',g2:'#1a1a2a',g3:'#3a2a3a'}};
+function updateLiquid(em){
+  const map={anxiety:'anxiety',tristeza:'sadness',sadness:'sadness',enojo:'anger',anger:'anger',alegría:'joy',joy:'joy',miedo:'fear',fear:'fear',neutral:'neutral'};
+  const g=eGrad[map[em?.toLowerCase()]||'neutral'];
+  const bg=document.getElementById('liquid-bg');
+  bg.style.background=`linear-gradient(135deg,${g.g1},${g.g2},${g.g3})`;
+  bg.style.backgroundSize='400% 400%';
+}
+
+// ══════════════════════════════
+//   RIPPLE
+// ══════════════════════════════
+function triggerRipple(){
+  const w=document.getElementById('ripple-wrap');
+  const c=document.createElement('div'); c.className='ripple';
+  w.appendChild(c); setTimeout(()=>c.remove(),2100);
+}
+
+// ══════════════════════════════
+//   EMOCIONES
+// ══════════════════════════════
+function trackEmotion(em){
+  emotionHistory.push(em);
+  const cnt={};emotionHistory.forEach(e=>cnt[e]=(cnt[e]||0)+1);
+  const dom=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0]?.[0]||'—';
+  document.getElementById('cfg-emotion').textContent=dom;
+}
+
+// ══════════════════════════════
+//   STATS
+// ══════════════════════════════
+function updateStats(){
+  document.getElementById('cfg-msgs').textContent=msgCount;
+  document.getElementById('stat-msgs').textContent=msgCount;
+  document.getElementById('stat-diary').textContent=diaryCount;
+  document.getElementById('stat-courses').textContent=coursesViewed;
+  // nivel
+  const lvl=msgCount<10?'Principiante':msgCount<30?'Explorador':msgCount<60?'Reflexivo':'Avanzado';
+  document.getElementById('profile-level').textContent=lvl;
+  document.getElementById('level-bar').style.width=Math.min(100,(msgCount/60)*100)+'%';
+  checkMedals();
+}
+
+// ══════════════════════════════
+//   MEDALLAS
+// ══════════════════════════════
+const COURSE_MEDALS=[
+  {em:'🎓',name:'Primer curso',locked:true},{em:'📖',name:'Estudiante',locked:true},
+  {em:'🧠',name:'Experto',locked:true},{em:'💡',name:'Iluminado',locked:true},
+  {em:'🏆',name:'Maestro',locked:true},{em:'🌟',name:'Estrella',locked:true}
+];
+const ACH_MEDALS=[
+  {em:'💬',name:'1er mensaje',locked:false},{em:'📓',name:'1er diario',locked:true},
+  {em:'🔥',name:'3 días racha',locked:true},{em:'🌈',name:'Todas las emociones',locked:true},
+  {em:'🧘',name:'Modo zen',locked:true},{em:'🎮',name:'Jugador zen',locked:true}
+];
+function checkMedals(){
+  if(msgCount>=1) ACH_MEDALS[0].locked=false;
+  if(diaryCount>=1) ACH_MEDALS[1].locked=false;
+  if(streak>=3) ACH_MEDALS[2].locked=false;
+  if(coursesViewed>=1) COURSE_MEDALS[0].locked=false;
+  if(coursesViewed>=3) COURSE_MEDALS[1].locked=false;
+  renderMedals();
+}
+function renderMedals(){
+  ['course-medals','achievement-medals'].forEach((id,i)=>{
+    const arr=i===0?COURSE_MEDALS:ACH_MEDALS;
+    document.getElementById(id).innerHTML=arr.map(m=>`<div class="medal${m.locked?' locked':''}"><span>${m.em}</span>${m.name}</div>`).join('');
+  });
+}
+
+// ══════════════════════════════
+//   AVATAR
+// ══════════════════════════════
+function toggleAvatarPicker(){document.getElementById('avatar-picker').classList.toggle('show')}
+function buildAvatarPicker(){
+  const emojis=['🧠','🦋','🌸','🦄','🐉','🌊','🔥','⚡','🌙','🌟','🎯','🧘','🦁','🐺','🦊','🎭','🌈','🍃','💜','🧬'];
+  document.getElementById('avatar-picker').innerHTML=emojis.map(e=>`<span class="av-opt" onclick="setAvatar('${e}')">${e}</span>`).join('');
+}
+function setAvatar(em){
+  currentAvatar=em;
+  document.getElementById('avatar-display').textContent=em;
+  localStorage.setItem('nt_avatar',em);
+  document.getElementById('avatar-picker').classList.remove('show');
+}
+
+// ══════════════════════════════
+//   DIARIO
+// ══════════════════════════════
+const STOP=new Set(['de','la','el','en','que','y','a','los','se','del','las','un','una','con','es','por','al','lo','como','más','o','pero','sus','me','si','ya','también','hasta','hay','porque','muy','sin','sobre','entre','cuando','todo','esta','mi','te','le','no','son','están','fue','ser','uno','qué','cómo','estar','bien','hoy','me','lo','le','era','han']);
+function trackWords(text){
+  text.toLowerCase().split(/\s+/).forEach(w=>{
+    w=w.replace(/[^a-záéíóúñü]/g,'');
+    if(w.length>3&&!STOP.has(w)) wordFreq[w]=(wordFreq[w]||0)+1;
+  });
+}
+function saveDiary(){
+  const t=document.getElementById('diary-input').value.trim(); if(!t) return;
+  diaryCount++;
+  trackWords(t);
+  const now=new Date().toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'});
+  diaryEntries.unshift({text:t,date:now});
+  document.getElementById('diary-input').value='';
+  renderDiaryList(); renderWordCloud(); updateStats();
+  ACH_MEDALS[1].locked=false; renderMedals();
+  showToast(' Diario guardado con éxito', '');
+}
+function renderDiaryList(){
+  const el=document.getElementById('diary-list');
+  if(!diaryEntries.length){el.innerHTML='<p style="color:var(--text2);font-size:.8rem">Aún no hay mensajes en el diario.</p>';return;}
+  el.innerHTML=diaryEntries.map(e=>`<div class="diary-entry"><div class="entry-date">📅 ${e.date}</div>${e.text}</div>`).join('');
+}
+function renderWordCloud(){
+  const cv=document.getElementById('wordCloudCanvas'); if(!cv) return;
+  const ctx=cv.getContext('2d');
+  const W=cv.width=cv.offsetWidth||680, H=cv.height=220;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle=nightMode?'#1e1e35':'#f9f4ff'; ctx.fillRect(0,0,W,H);
+  const words=Object.entries(wordFreq).sort((a,b)=>b[1]-a[1]).slice(0,28);
+  if(!words.length){
+    ctx.fillStyle=nightMode?'#9e9ec4':'#aaa';ctx.font='14px Segoe UI';ctx.textAlign='center';
+    ctx.fillText('Escribe en tu diario para ver tu nube de pensamientos',W/2,H/2);return;
+  }
+  const maxF=words[0][1]; const placed=[];
+  const colors=['#7414b0','#6a1b9a','#ab47bc','#ce93d8','#4a148c','#9c27b0'];
+  words.forEach(([w,f])=>{
+    const sz=Math.max(13,Math.min(48,(f/maxF)*48));
+    ctx.font=`bold ${sz}px Segoe UI`;
+    const tw=ctx.measureText(w).width;
+    for(let t=0;t<80;t++){
+      const x=10+Math.random()*(W-tw-20),y=sz+Math.random()*(H-sz-10);
+      const ov=placed.some(p=>x<p.x+p.w+6&&x+tw>p.x-6&&y<p.y+6&&y-sz>p.y-p.s-6);
+      if(!ov){
+        ctx.fillStyle=colors[Math.floor(Math.random()*colors.length)];
+        ctx.globalAlpha=.45+(f/maxF)*.55; ctx.fillText(w,x,y); ctx.globalAlpha=1;
+        placed.push({x,y,w:tw,s:sz,word:w,freq:f}); break;
+      }
+    }
+  });
+  cv.onclick=e=>{
+    const rect=cv.getBoundingClientRect();
+    const mx=(e.clientX-rect.left)*(W/rect.width),my=(e.clientY-rect.top)*(H/rect.height);
+    const hit=placed.find(p=>mx>=p.x&&mx<=p.x+p.w&&my<=p.y&&my>=p.y-p.s);
+    if(hit){
+      const ins=document.getElementById('word-insight');
+      ins.style.display='block';
+      ins.innerHTML=` Has mencionado "<strong>${hit.word}</strong>" ${hit.freq} vez${hit.freq>1?'es':''} en tu diario. ¿Quieres hablar sobre esto con Therap-IA?
+        <button onclick="chatAbout('${hit.word}')" style="margin-left:8px;padding:4px 14px;background:var(--pp);color:#fff;border:none;border-radius:14px;cursor:pointer;font-size:.78rem">Hablar →</button>`;
+    }
+  };
+}
+function chatAbout(word){
+  goTo('view-chat',document.querySelector('.nav-item'));
+  document.querySelector('.nav-item').classList.add('active');
+  document.getElementById('user-input').value='Quiero hablar sobre '+word;
+  sendChat();
+}
+
+// ══════════════════════════════
+//   CURSOS
+// ══════════════════════════════
+const COURSES=[
+  {icon:'',title:'Trauma Infantil',tag:'Sanación',desc:'Comprende cómo las experiencias de la infancia moldean tu mente adulta y cómo sanar esas heridas.',lessons:['¿Qué es el trauma infantil y por qué persiste?','El sistema nervioso y la memoria traumática','Técnicas de reprocesamiento emocional','Reparentalización interna','Carta a tu niño interior']},
+  {icon:'',title:'TDAH en Adultos',tag:'Neurodivergencia',desc:'Aprende estrategias prácticas para vivir mejor con TDAH: organización, enfoque y autoestima.',lessons:['TDAH: mitos y realidades','El cerebro TDAH: fortalezas ocultas','Sistemas de organización que sí funcionan','Regulación emocional con TDAH','Relaciones y comunicación']},
+  {icon:'',title:'Ansiedad y Estrés',tag:'Regulación',desc:'Herramientas basadas en evidencia para reducir la ansiedad y manejar el estrés crónico.',lessons:['¿Qué es la ansiedad? Fisiología y mente','Técnicas de respiración y grounding','Reestructuración cognitiva','Exposición gradual','Estilo de vida anti-ansiedad']},
+  {icon:'',title:'Depresión',tag:'Salud Mental',desc:'Entiende la depresión desde adentro y descubre herramientas para salir del pozo poco a poco.',lessons:['Depresión: más allá de la tristeza','Activación conductual','Pensamientos automáticos negativos','Red de apoyo y conexión','Hábitos que protegen tu mente']},
+  {icon:'',title:'Duelo y Pérdida',tag:'Sanación',desc:'Acompaña tu proceso de duelo con compasión. El dolor tiene su propio ritmo.',lessons:['Las fases del duelo','Duelo anticipatorio','Rituales de despedida','El duelo por relaciones','Integrar la pérdida en tu historia']},
+  {icon:'',title:'Límites Saludables',tag:'Relaciones',desc:'Aprende a decir no, a poner límites y a relacionarte desde la autenticidad.',lessons:['¿Por qué me cuesta poner límites?','Tipos de límites','Cómo comunicar un límite con claridad','Límites en familia y trabajo','Autorespeto y autoestima']},
+  {icon:'',title:'Mindfulness',tag:'Bienestar',desc:'Entrena tu mente para vivir el presente. Técnicas de meditación accesibles para todos.',lessons:['¿Qué es mindfulness y para qué sirve?','Meditación de respiración guiada','Escaneo corporal','Mindfulness en actividades diarias','Autocuidado consciente']},
+  {icon:'',title:'Relaciones Tóxicas',tag:'Relaciones',desc:'Identifica patrones dañinos y aprende a salir de ellos con herramientas prácticas.',lessons:['Señales de una relación tóxica','El ciclo del abuso','Gaslighting y manipulación','Cómo salir de una relación dañina','Sanar después de una relación tóxica']},
+  {icon:'',title:'Apego y Vínculos',tag:'Psicología',desc:'Descubre tu estilo de apego y cómo influye en tus relaciones actuales.',lessons:['Teoría del apego','Apego ansioso, evitativo y seguro','Heridas de apego','Reparar el apego en la adultez','Vincular desde la seguridad']},
+  {icon:'',title:'Autoestima',tag:'Crecimiento',desc:'Construye una relación amorosa y honesta contigo mismo paso a paso.',lessons:['¿Qué es y qué no es la autoestima?','El crítico interno','Afirmaciones que realmente funcionan','Logros y reconocimiento propio','Autocompasión en práctica']}
+];
+
+function renderCourses(){
+  document.getElementById('courses-grid').innerHTML=COURSES.map((c,i)=>`
+    <div class="course-card" onclick="openCourse(${i})">
+      <div class="course-icon">${c.icon}</div>
+      <h4>${c.title}</h4>
+      <p>${c.desc}</p>
+      <span class="tag">${c.tag}</span>
+    </div>`).join('');
+}
+
+function openCourse(i){
+  currentCourse=COURSES[i]; coursesViewed++;
+  document.getElementById('cd-title').textContent=currentCourse.icon+' '+currentCourse.title;
+  document.getElementById('cd-desc').textContent=currentCourse.desc;
+  document.getElementById('cd-lessons').innerHTML=currentCourse.lessons.map((l,n)=>`<div class="lesson-step">📌 ${n+1}. ${l}</div>`).join('');
+  document.getElementById('course-ai-resp').style.display='none';
+  document.getElementById('course-detail').classList.add('open');
+  updateStats(); COURSE_MEDALS[0].locked=false; renderMedals();
+}
+function closeCourse(){ document.getElementById('course-detail').classList.remove('open'); }
+async function askCourseIA(){
+  if(!currentCourse) return;
+  const el=document.getElementById('course-ai-resp');
+  el.style.display='block'; el.textContent='Consultando a la IA...';
+  try{
+    const r=await fetch(API+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({user_id:'usuario_demo',message:`Dame un consejo práctico y empático sobre el tema: ${currentCourse.title}`})});
+    const d=await r.json();
+    el.textContent=d.response||'No pude obtener respuesta.';
+  }catch(e){ el.textContent='No pude conectarme con el servidor.'; }
+}
+
+// ══════════════════════════════
+//   10 COLORES DE CHAT
+// ══════════════════════════════
+const CHAT_COLORS=[
+  {name:'Lavanda',bg:'#f5f0ff',text:'#311b92'},
+  {name:'Menta',bg:'#f0fff4',text:'#1b5e20'},
+  {name:'Melocotón',bg:'#fff8f0',text:'#bf360c'},
+  {name:'Cielo',bg:'#f0f8ff',text:'#0d47a1'},
+  {name:'Rosa',bg:'#fff0f5',text:'#880e4f'},
+  {name:'Crema',bg:'#fffde7',text:'#f57f17'},
+  {name:'Marino',bg:'#1a1a2e',text:'#e0d7f7'},
+  {name:'Bosque',bg:'#1a2a1a',text:'#c8e6c9'},
+  {name:'Carbón',bg:'#212121',text:'#eeeeee'},
+  {name:'Blanco',bg:'#ffffff',text:'#311b92'},
+];
+function renderSwatches(){
+  document.getElementById('color-swatches').innerHTML=CHAT_COLORS.map((c,i)=>`
+    <div class="swatch" style="background:${c.bg};border:2px solid ${c.text}20" title="${c.name}" onclick="applyChatColor(${i})"></div>`).join('');
+}
+function applyChatColor(i){
+  const c=CHAT_COLORS[i];
+  document.querySelectorAll('.swatch').forEach((s,j)=>s.classList.toggle('sel',j===i));
+  document.documentElement.style.setProperty('--chat-bg',c.bg);
+  document.documentElement.style.setProperty('--chat-color',c.text);
+  document.getElementById('chat-msgs').style.background=c.bg;
+}
+
+// ══════════════════════════════
+//   ZEN MODE
+// ══════════════════════════════
+let zenTO=null;
+let audioCtx=null; let rainNodes=[];
+function openZen(){
+  document.getElementById('zen-overlay').classList.add('open');
+  ACH_MEDALS[4].locked=false; renderMedals();
+  const msgs=['Inhala... 4 segundos','Sostén... 4 segundos','Exhala... 6 segundos'];
+  const durs=[4000,4000,6000]; let ph=0;
+  document.getElementById('zen-msg').textContent=msgs[0];
+  function next(){ ph=(ph+1)%3; document.getElementById('zen-msg').textContent=msgs[ph]; zenTO=setTimeout(next,durs[ph]); }
+  zenTO=setTimeout(next,durs[0]);
+  playRain();
+}
+function closeZen(){ document.getElementById('zen-overlay').classList.remove('open'); clearTimeout(zenTO); stopRain(); }
+function playRain(){
+  try{
+    audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    const buf=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate);
+    const d=buf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    const src=audioCtx.createBufferSource(); src.buffer=buf; src.loop=true;
+    const flt=audioCtx.createBiquadFilter(); flt.type='lowpass'; flt.frequency.value=380;
+    const g=audioCtx.createGain(); g.gain.value=.05;
+    src.connect(flt);flt.connect(g);g.connect(audioCtx.destination); src.start();
+    rainNodes=[src,flt,g];
+  }catch(_){}
+}
+function stopRain(){ rainNodes.forEach(n=>{try{n.disconnect()}catch(_){}});rainNodes=[];if(audioCtx){try{audioCtx.close()}catch(_){}audioCtx=null;} }
+
+// ══════════════════════════════
+//   TEST DE PERSONALIDAD
+// ══════════════════════════════
+let testAnswers=[];
+async function generateTest(){
+  const el=document.getElementById('test-questions');
+  el.innerHTML='<p style="color:var(--text2);padding:14px">Generando preguntas únicas...</p>';
+  document.getElementById('test-result').style.display='none';
+  testAnswers=[];
+  try{
+    const r=await fetch(API+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({user_id:'usuario_demo',message:'Genera 4 preguntas de test de personalidad psicológico. Cada pregunta debe tener 3 opciones de respuesta. Formato JSON array: [{question:"...",options:["a)...","b)...","c)..."]}]. Responde SOLO el JSON, sin markdown.'})});
+    const d=await r.json();
+    let qs;
+    try{ qs=JSON.parse(d.response.replace(/```json|```/g,'').trim()); }
+    catch(_){ qs=[{question:'¿Cómo reaccionas ante una situación estresante?',options:['a) Me bloqueo','b) Busco soluciones','c) Hablo con alguien']},{question:'¿Qué es más importante para ti?',options:['a) La libertad','b) La seguridad','c) Las relaciones']},{question:'¿Cómo te sientes generalmente por las mañanas?',options:['a) Con energía','b) Necesito tiempo','c) Depende del día']},{question:'Ante un conflicto prefieres...',options:['a) Evitarlo','b) Enfrentarlo','c) Buscar mediación']}]; }
+    el.innerHTML=qs.map((q,i)=>`
+      <div class="test-question">
+        <p>${i+1}. ${q.question}</p>
+        <div class="test-options">
+          ${q.options.map((o,j)=>`<div class="test-opt" onclick="chooseTest(this,${i},${j})">${o}</div>`).join('')}
+        </div>
+      </div>`).join('');
+    el.innerHTML+=`<button class="gen-test-btn" onclick="analyzeTest()" style="margin-top:4px">Ver mi análisis →</button>`;
+    testAnswers=new Array(qs.length).fill(null);
+  }catch(e){ el.innerHTML='<p style="color:var(--text2)">No pude conectarme.</p>'; }
+}
+function chooseTest(el,qi,oi){
+  el.closest('.test-options').querySelectorAll('.test-opt').forEach(o=>o.classList.remove('chosen'));
+  el.classList.add('chosen'); testAnswers[qi]=oi;
+}
+async function analyzeTest(){
+  const res=document.getElementById('test-result');
+  res.style.display='block'; res.textContent='Analizando tu perfil...';
+  try{
+    const r=await fetch(API+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({user_id:'usuario_demo',message:`Basado en un test de personalidad donde el usuario eligió las opciones ${testAnswers.join(', ')}, dame un análisis breve, empático y positivo de su perfil de personalidad en 4-5 líneas.`})});
+    const d=await r.json();
+    res.textContent=' Tu perfil: '+d.response;
+  }catch(e){ res.textContent='No pude analizar. Intenta de nuevo.'; }
+}
+
+// ══════════════════════════════
+//   JUEGO DE PREGUNTAS
+// ══════════════════════════════
+async function generateQuestion(){
+  document.getElementById('q-card').style.display='block';
+  document.getElementById('q-text').textContent='Cargando pregunta...';
+  document.getElementById('q-opts').innerHTML='';
+  document.getElementById('q-next').style.display='none';
+  document.getElementById('q-analysis').style.display='none';
+  document.getElementById('q-emoji').textContent='';
+  try{
+    const r=await fetch(API+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({user_id:'usuario_demo',message:'Genera UNA pregunta divertida y original del tipo "¿Qué opción elegirías?" con 2 opciones creativas y opuestas. Que tenga un emoji representativo. Formato JSON: {emoji:"...",question:"...",options:["A: ...","B: ..."],analysis:"análisis psicológico breve y positivo de lo que dice cada opción sobre la persona"}. Solo el JSON.'})});
+    const d=await r.json();
+    let q;
+    try{ q=JSON.parse(d.response.replace(/```json|```/g,'').trim()); }
+    catch(_){ q={emoji:'',question:'¿Preferirías vivir junto al mar o en las montañas?',options:[' El mar: libertad y aventura',' Las montañas: calma y profundidad'],analysis:'Ambas reflejan una conexión profunda con la naturaleza y el deseo de paz interior.'}; }
+    document.getElementById('q-emoji').textContent=q.emoji||'';
+    document.getElementById('q-text').textContent=q.question;
+    document.getElementById('q-opts').innerHTML=q.options.map((o,i)=>`<div class="q-opt" onclick="chooseQ(this,'${(q.analysis||'').replace(/'/g,"\\'")}',${i})">${o}</div>`).join('');
+    window._qAnalysis=q.analysis;
+  }catch(e){ document.getElementById('q-text').textContent='No pude cargar la pregunta.'; }
+}
+function chooseQ(el,analysis){
+  document.querySelectorAll('.q-opt').forEach(o=>o.classList.remove('chosen'));
+  el.classList.add('chosen');
+  const an=document.getElementById('q-analysis');
+  an.style.display='block'; an.textContent=' '+analysis;
+  document.getElementById('q-next').style.display='block';
+}
+
+// ══════════════════════════════
+//   JUEGOS: POP-IT LOTO
+// ══════════════════════════════
+let popitBuilt=false;
+function buildLotusPop(){
+  if(popitBuilt) return; popitBuilt=true;
+  const svg=document.getElementById('lotus-svg'); svg.innerHTML='';
+  const cx=160,cy=160,petals=8,pr=90,ps=38;
+  for(let i=0;i<petals;i++){
+    const ang=(i/petals)*Math.PI*2 - Math.PI/2;
+    const px=cx+Math.cos(ang)*pr, py=cy+Math.sin(ang)*pr;
+    const colors=['#ce93d8','#ba68c8','#ab47bc','#9c27b0','#8e24aa','#7b1fa2','#6a1b9a','#4a148c'];
+    const el=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+    el.setAttribute('cx',px); el.setAttribute('cy',py);
+    el.setAttribute('rx',ps); el.setAttribute('ry',ps*0.65);
+    el.setAttribute('fill',colors[i%colors.length]);
+    el.setAttribute('transform',`rotate(${(ang*180/Math.PI)+90},${px},${py})`);
+    el.style.cursor='pointer'; el.style.transition='.15s'; el.style.filter='drop-shadow(0 2px 6px rgba(116,20,176,.4))';
+    el.onclick=()=>{ el.style.opacity=el.style.opacity==='0.3'?'1':'0.3'; el.style.transform=el.style.transform?'':'scale(0.88)'; playPop(); };
+    svg.appendChild(el);
+  }
+  // Centro
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('cx',cx); c.setAttribute('cy',cy); c.setAttribute('r',32);
+  c.setAttribute('fill','#f3e5f5'); c.setAttribute('stroke','#ce93d8'); c.setAttribute('stroke-width','3');
+  c.style.cursor='pointer';
+  c.onclick=()=>{ c.setAttribute('fill',c.getAttribute('fill')==='#f3e5f5'?'#7414b0':'#f3e5f5'); playPop(); };
+  svg.appendChild(c);
+  const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+  t.setAttribute('x',cx); t.setAttribute('y',cy+10); t.setAttribute('text-anchor','middle');
+  t.style.fontSize='26px'; t.style.pointerEvents='none'; t.textContent=''; svg.appendChild(t);
+  ACH_MEDALS[5].locked=false; renderMedals();
+}
+function resetPopit(){ popitBuilt=false; buildLotusPop(); }
+function playPop(){
+  try{ const a=new AudioContext(); const o=a.createOscillator(); const g=a.createGain();
+    o.connect(g); g.connect(a.destination); o.frequency.value=800; g.gain.value=.05;
+    o.start(); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.08); o.stop(a.currentTime+.08);
+  }catch(_){} }
+
+// ══════════════════════════════
+//   FIDGET SPINNER
+// ══════════════════════════════
+let fAngle=0, fSpeed=0, fAF=null, fidgetInited=false;
+function initFidget(){
+  if(fidgetInited) return; fidgetInited=true;
+  const cv=document.getElementById('fidget-canvas');
+  const ctx=cv.getContext('2d');
+  cv.onclick=()=>{ fSpeed=Math.min(fSpeed+0.18, 0.6); document.getElementById('fidget-hint').textContent='¡Sigue girando!'; };
+  function loop(){
+    fSpeed*=0.992; fAngle+=fSpeed;
+    ctx.clearRect(0,0,280,280);
+    const cx=140,cy=140;
+    // Brazos
+    for(let i=0;i<3;i++){
+      const a=fAngle+(i*Math.PI*2/3);
+      ctx.save(); ctx.translate(cx,cy); ctx.rotate(a);
+      ctx.beginPath(); ctx.arc(55,0,32,0,Math.PI*2);
+      const g=ctx.createRadialGradient(55,0,5,55,0,32);
+      g.addColorStop(0,'#ce93d8'); g.addColorStop(1,'#7414b0');
+      ctx.fillStyle=g; ctx.shadowColor='rgba(116,20,176,.4)'; ctx.shadowBlur=12; ctx.fill(); ctx.restore();
+    }
+    // Centro
+    ctx.beginPath(); ctx.arc(cx,cy,22,0,Math.PI*2);
+    const gc=ctx.createRadialGradient(cx,cy,4,cx,cy,22);
+    gc.addColorStop(0,'#e1bee7'); gc.addColorStop(1,'#7414b0');
+    ctx.fillStyle=gc; ctx.fill();
+    if(fSpeed>0.01) requestAnimationFrame(loop); else { fAF=null; document.getElementById('fidget-hint').textContent='Haz clic para girar de nuevo'; }
+  }
+  cv.onclick=()=>{ fSpeed=Math.min(fSpeed+0.18,.6); document.getElementById('fidget-hint').textContent='¡Girando!'; if(!fAF) loop(); };
+  loop();
+}
+
+// ══════════════════════════════
+//   SLIME
+// ══════════════════════════════
+let slimeInited=false, slimePoints=[];
+function initSlime(){
+  if(slimeInited) return; slimeInited=true;
+  const cv=document.getElementById('slime-canvas');
+  const ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height;
+  const N=60; let mouseX=W/2,mouseY=H/2,pressing=false;
+  // Puntos de masa del slime
+  for(let i=0;i<N;i++){
+    const ang=(i/N)*Math.PI*2;
+    slimePoints.push({ax:W/2+Math.cos(ang)*90,ay:H/2+Math.sin(ang)*70,vx:0,vy:0,ox:W/2+Math.cos(ang)*90,oy:H/2+Math.sin(ang)*70});
+  }
+  cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();mouseX=(e.clientX-r.left)*(W/r.width);mouseY=(e.clientY-r.top)*(H/r.height);});
+  cv.addEventListener('mousedown',()=>pressing=true);
+  cv.addEventListener('mouseup',()=>pressing=false);
+  cv.addEventListener('touchmove',e=>{e.preventDefault();const r=cv.getBoundingClientRect();const t=e.touches[0];mouseX=(t.clientX-r.left)*(W/r.width);mouseY=(t.clientY-r.top)*(H/r.height);pressing=true;},{passive:false});
+  cv.addEventListener('touchend',()=>pressing=false);
+  function drawSlime(){
+    ctx.clearRect(0,0,W,H);
+    // Update puntos
+    slimePoints.forEach(p=>{
+      const dx=p.ox-p.ax, dy=p.oy-p.ay;
+      p.vx+=(dx*.04); p.vy+=(dy*.04);
+      if(pressing){
+        const md=Math.hypot(mouseX-p.ax,mouseY-p.ay);
+        if(md<100){ p.vx+=(p.ax-mouseX)*.12; p.vy+=(p.ay-mouseY)*.12; }
+      }
+      p.vx*=.88; p.vy*=.88; p.ax+=p.vx; p.ay+=p.vy;
+    });
+    // Dibujar
+    ctx.beginPath();
+    slimePoints.forEach((p,i)=>{ i===0?ctx.moveTo(p.ax,p.ay):ctx.lineTo(p.ax,p.ay); });
+    ctx.closePath();
+    const g=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,110);
+    g.addColorStop(0,'rgba(206,147,216,.9)'); g.addColorStop(1,'rgba(116,20,176,.7)');
+    ctx.fillStyle=g; ctx.fill();
+    ctx.strokeStyle='rgba(116,20,176,.4)'; ctx.lineWidth=3; ctx.stroke();
+    // Ojos
+    ctx.fillStyle='rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(W/2-20,H/2-5,9,0,Math.PI*2); ctx.arc(W/2+20,H/2-5,9,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#5e1786'; ctx.beginPath(); ctx.arc(W/2-18,H/2-5,5,0,Math.PI*2); ctx.arc(W/2+22,H/2-5,5,0,Math.PI*2); ctx.fill();
+    requestAnimationFrame(drawSlime);
+  }
+  drawSlime();
+}
+
+function switchGame(id,el){
+  document.querySelectorAll('.game-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.g-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('g-'+id).classList.add('active');
+  el.classList.add('active');
+  if(id==='fidget') initFidget();
+  if(id==='slime') initSlime();
+}
+
+// ══════════════════════════════
+//   PARTÍCULAS
+// ══════════════════════════════
+function initParticles(){
+  const cv=document.getElementById('canvas-bg');
+  const ctx=cv.getContext('2d');
+  cv.width=window.innerWidth; cv.height=window.innerHeight;
+  const ps=[]; for(let i=0;i<45;i++) ps.push({x:Math.random()*cv.width,y:Math.random()*cv.height,s:Math.random()*2.5+.5,vx:Math.random()-.5,vy:Math.random()-.5});
+  function a(){ ctx.clearRect(0,0,cv.width,cv.height); ps.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; if(p.x<0)p.x=cv.width; if(p.x>cv.width)p.x=0; if(p.y<0)p.y=cv.height; if(p.y>cv.height)p.y=0; ctx.beginPath(); ctx.arc(p.x,p.y,p.s,0,Math.PI*2); ctx.fillStyle='rgba(116,20,176,.18)'; ctx.fill(); }); requestAnimationFrame(a); }
+  a();
+}
+
+
+// ══════════════════════════════
+//   ONBOARDING (solo 1ª vez)
+// ══════════════════════════════
+const OB_DONE_KEY = 'nt_ob_done_v1';
+const OB_TOTAL = 10; // Total de preguntas generadas por la IA
+
+// Estado del onboarding dinámico
+let obStep = 0;
+let obHistory = [];      // [{pregunta, respuesta}]
+let obCurrentQ = null;   // Pregunta actual generada por la IA
+let obLoading = false;
+
+function initOnboarding() {
+  if (localStorage.getItem(OB_DONE_KEY)) {
+    document.getElementById('onboarding').classList.add('done');
+    return;
+  }
+  // Primera pregunta siempre es fija para arrancar rápido
+  obCurrentQ = {
+    q: '¿Qué te trajo aquí hoy? ¿Qué es lo que más quisieras cambiar o mejorar en tu vida en este momento?',
+    opts: [
+      {i:'', t:'Controlar mi ansiedad o el estrés'},
+      {i:'', t:'Sanar algo emocional o del pasado'},
+      {i:'', t:'Conocerme mejor a mí mismo/a'},
+      {i:'', t:'Crecer y mejorar mi bienestar'}
+    ]
+  };
+  renderObStep();
+}
+
+function renderObStep() {
+  if (!obCurrentQ) return;
+  const pct = Math.round((obStep / OB_TOTAL) * 100);
+  document.getElementById('ob-fill').style.width = pct + '%';
+  document.getElementById('ob-label').textContent = 'Pregunta ' + (obStep+1) + ' de ' + OB_TOTAL;
+  document.getElementById('ob-pct').textContent = pct + '%';
+
+  document.getElementById('ob-steps').style.display = 'block';
+  document.getElementById('ob-steps').innerHTML = `
+    <div class="ob-step active">
+      <div class="ob-question">${obCurrentQ.q}</div>
+      <div class="ob-options" id="ob-opts-list">
+        ${obCurrentQ.opts.map((o,i) => `
+          <div class="ob-opt" onclick="obSelect(${i}, this)">
+            <span class="ob-opt-icon">${o.i}</span>${o.t}
+          </div>`).join('')}
+      </div>
+      <div class="ob-nav">
+        <span style="font-size:.72rem;color:rgba(255,255,255,.3)">
+          ${obStep > 0 ? ' Generado por IA · único para ti' : ''}
+        </span>
+        <span class="ob-counter">${obStep+1} / ${OB_TOTAL}</span>
+        <button class="ob-btn ob-next" id="ob-next-btn" onclick="obNext()" disabled>
+          ${obStep === OB_TOTAL-1 ? 'Ver mi perfil ✓' : 'Siguiente →'}
+        </button>
+      </div>
+    </div>`;
+}
+
+function obSelect(i, el) {
+  document.querySelectorAll('.ob-opt').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('ob-next-btn').disabled = false;
+  // Guardar respuesta seleccionada
+  obCurrentQ._selectedIdx = i;
+  obCurrentQ._selectedText = obCurrentQ.opts[i].t;
+}
+
+async function obNext() {
+  if (obCurrentQ._selectedIdx === undefined) return;
+  if (obLoading) return;
+
+  // Guardar en historial
+  obHistory.push({
+    pregunta: obCurrentQ.q,
+    respuesta: obCurrentQ._selectedText
+  });
+
+  obStep++;
+
+  if (obStep >= OB_TOTAL) {
+    obAnalyze();
+    return;
+  }
+
+  // Mostrar loading entre preguntas
+  obLoading = true;
+  document.getElementById('ob-next-btn').disabled = true;
+  document.getElementById('ob-next-btn').textContent = 'Generando...';
+
+  // Pedir siguiente pregunta a la IA
+  const contextoPrevio = obHistory.map((h,i) =>
+    `${i+1}. ${h.pregunta} → ${h.respuesta}`
+  ).join('\n');
+
+  try {
+    const r = await fetch(API + '/chat', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        user_id: 'onboarding_gen',
+        message: `Eres un psicólogo clínico diseñando un test de evaluación inicial para una app de bienestar mental.
+        
+El usuario ha respondido lo siguiente hasta ahora:
+${contextoPrevio}
+
+Genera la SIGUIENTE pregunta de evaluación (pregunta ${obStep+1} de ${OB_TOTAL}).
+- La pregunta debe profundizar o especializarse SEGÚN las respuestas previas del usuario
+- Si respondió sobre ansiedad, profundiza en eso; si respondió sobre relaciones, ve por ahí
+- Cada pregunta debe ser diferente y más específica que la anterior
+- La pregunta debe ser corta, clara y empática
+
+Responde SOLO con este JSON exacto, sin explicación ni markdown:
+{"pregunta":"...","opciones":[{"emoji":"...","texto":"..."},{"emoji":"...","texto":"..."},{"emoji":"...","texto":"..."},{"emoji":"...","texto":"..."}]}`,
+        history: []
+      })
+    });
+    const d = await r.json();
+    let parsed = null;
+
+    try {
+      // Limpiar respuesta y parsear JSON
+      const clean = d.response.replace(/```json|```/g,'').trim();
+      // Extraer solo el JSON si hay texto extra
+      const match = clean.match(/\{[\s\S]*\}/);
+      if (match) parsed = JSON.parse(match[0]);
+    } catch(_) {}
+
+    if (parsed && parsed.pregunta && parsed.opciones && parsed.opciones.length >= 2) {
+      obCurrentQ = {
+        q: parsed.pregunta,
+        opts: parsed.opciones.map(o => ({i: o.emoji || '💬', t: o.texto}))
+      };
+    } else {
+      // Fallback si la IA no devuelve JSON válido
+      obCurrentQ = obFallbackQ(obStep);
+    }
+
+  } catch(e) {
+    obCurrentQ = obFallbackQ(obStep);
+  }
+
+  obLoading = false;
+  renderObStep();
+}
+
+// Preguntas de respaldo en caso de fallo de red
+function obFallbackQ(step) {
+  const fallbacks = [
+    {q:'¿Cómo afecta esto tu día a día?',opts:[{i:'',t:'Me quita energía y sueño'},{i:'',t:'Me genera irritabilidad'},{i:'',t:'Me desconecto de todo'},{i:'',t:'Lo manejo pero con esfuerzo'}]},
+    {q:'¿Hay algo que te haya ayudado antes a sentirte mejor?',opts:[{i:'',t:'Hablar con alguien de confianza'},{i:'',t:'Hacer ejercicio o actividad física'},{i:'',t:'Música, arte o creatividad'},{i:'',t:'Tiempo en soledad y naturaleza'}]},
+    {q:'¿Cómo describirías tu relación contigo mismo/a?',opts:[{i:'',t:'Muy crítico/a y exigente'},{i:'',t:'Indiferente, no me presto atención'},{i:'',t:'Confusa, no me conozco bien'},{i:'',t:'En proceso de mejorarla'}]},
+    {q:'¿Qué esperas lograr con este apoyo?',opts:[{i:'',t:'Encontrar paz interior'},{i:'',t:'Rendir mejor en mis responsabilidades'},{i:'',t:'Mejorar mis relaciones'},{i:'',t:'Alcanzar mi mejor versión'}]},
+  ];
+  return fallbacks[step % fallbacks.length];
+}
+
+async function obAnalyze() {
+  document.getElementById('ob-steps').style.display = 'none';
+  document.getElementById('ob-analyzing').style.display = 'block';
+  document.getElementById('ob-fill').style.width = '100%';
+  document.getElementById('ob-label').textContent = 'Creando tu perfil...';
+  document.getElementById('ob-pct').textContent = '100%';
+
+  const summary = obHistory.map((h,i) =>
+    `${i+1}. ${h.pregunta} → ${h.respuesta}`
+  ).join('\n');
+
+  let profileText = '';
+  try {
+    const r = await fetch(API + '/chat', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        user_id: 'onboarding_profile',
+        message: `Eres un psicólogo empático. Analiza estas ${OB_TOTAL} respuestas de evaluación inicial y crea un perfil emocional personalizado y único para este usuario.
+
+Respuestas:
+${summary}
+
+Crea un perfil que:
+1) Refleje cómo se siente esta persona específica (no genérico)
+2) Identifique sus necesidades principales
+3) Sugiera por dónde empezar en la app (Chat IA, Cursos, Diario, Juegos de relajación)
+4) Sea cálido, esperanzador y de máximo 5 líneas
+5) Empiece con un emoji que la represente
+
+Importante: sé muy específico basándote en SUS respuestas, no des un perfil genérico.`,
+        history: []
+      })
+    });
+    const d = await r.json();
+    profileText = d.response || obDefaultProfile();
+  } catch(e) {
+    profileText = obDefaultProfile();
+  }
+
+  obShowResult(profileText, summary);
+}
+
+function obDefaultProfile() {
+  return '🌱 Gracias por compartir cómo te sientes. Dar este paso ya es un acto de valentía. Hemos preparado una experiencia personalizada para ti basada en tus respuestas.';
+}
+
+function obShowResult(text, summary) {
+  document.getElementById('ob-analyzing').style.display = 'none';
+  document.getElementById('ob-result').style.display = 'block';
+
+  // Avatar basado en primera respuesta
+  const avatarMap = ['','','',''];
+  const firstAns = obHistory[0]?.respuesta || '';
+  let av = '';
+  if (firstAns.includes('ansiedad') || firstAns.includes('estrés')) av = '';
+  else if (firstAns.includes('sanar') || firstAns.includes('emocional')) av = '';
+  else if (firstAns.includes('conocerme') || firstAns.includes('mismo')) av = '';
+
+  document.getElementById('ob-av').textContent = av;
+  document.getElementById('ob-res-text').textContent = text;
+
+  localStorage.setItem('nt_user_profile', text);
+  localStorage.setItem('nt_user_avatar', av);
+  localStorage.setItem('nt_ob_summary', summary || '');
+}
+
+function finishOnboarding() {
+  localStorage.setItem(OB_DONE_KEY, '1');
+  document.getElementById('onboarding').classList.add('done');
+
+  const av = localStorage.getItem('nt_user_avatar') || '';
+  currentAvatar = av;
+  const avDisplay = document.getElementById('avatar-display');
+  if (avDisplay) avDisplay.textContent = av;
+
+  const profile = localStorage.getItem('nt_user_profile') || '';
+  if (profile) {
+    setTimeout(() => {
+      const preview = profile.length > 150 ? profile.slice(0,150) + '...' : profile;
+      addMsg('He analizado tu perfil. ' + preview + ' ¿Por dónde quieres comenzar hoy?', 'bot');
+    }, 600);
+  }
+}
+
+
+// ══════════════════════════════
+//   VIDEOLLAMADA
+// ══════════════════════════════
+const PSICOLOGOS = [
+  {id:'p1',nombre:'Dra. Sofía Ramírez',esp:'Ansiedad y Estrés',emoji:'👩‍⚕️',status:'online',rating:'4.9'},
+  {id:'p2',nombre:'Dr. Carlos Mendoza',esp:'Terapia Cognitivo-Conductual',emoji:'👨‍⚕️',status:'online',rating:'4.8'},
+  {id:'p3',nombre:'Mtra. Valentina Cruz',esp:'Trauma y Duelo',emoji:'👩‍⚕️',status:'busy',rating:'5.0'},
+  {id:'p4',nombre:'Dr. Alejandro Torres',esp:'TDAH y Neurodiversidad',emoji:'🧑‍⚕️',status:'online',rating:'4.7'},
+  {id:'p5',nombre:'Dra. Isabel Moreno',esp:'Depresión y Autoestima',emoji:'👩‍⚕️',status:'offline',rating:'4.9'},
+  {id:'p6',nombre:'Mtro. Roberto Vega',esp:'Relaciones y Vínculos',emoji:'👨‍⚕️',status:'online',rating:'4.6'},
+];
+
+let CITAS = JSON.parse(localStorage.getItem('nt_citas')||'[]');
+let jitsiApi = null;
+let micOn = true, camOn = true;
+let callTimerInterval = null, callSeconds = 0;
+let emoInterval = null;
+let localStream = null;
+let recognition = null;
+
+function switchVTab(id, el) {
+  document.querySelectorAll('.vcall-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.vcall-content').forEach(c=>c.style.display='none');
+  if(el) el.classList.add('active');
+  document.getElementById('vtab-'+id).style.display='block';
+  if(id==='citas') renderCitas();
+  if(id==='psicologos') renderPsicologos();
+}
+
+function renderPsicologos() {
+  const sl={online:'En línea',busy:'En sesión',offline:'No disponible'};
+  document.getElementById('psico-grid').innerHTML = PSICOLOGOS.map(p=>`
+    <div class="psico-card">
+      <div class="psico-av">${p.emoji}</div>
+      <div class="psico-name">${p.nombre}</div>
+      <div class="psico-esp">${p.esp}</div>
+      <div style="font-size:.7rem;color:var(--text2);margin-bottom:6px"> ${p.rating}</div>
+      <div class="psico-online ${p.status}">
+        <div class="psico-dot ${p.status}"></div>${sl[p.status]}
+      </div>
+      <button class="btn-agendar" ${p.status==='offline'?'disabled':''} onclick="agendarDesde('${p.id}')">
+        ${p.status==='busy'?'Agendar cita':'Iniciar sesión'}
+      </button>
+    </div>`).join('');
+
+  const sel=document.getElementById('cita-psico');
+  if(sel && sel.children.length<=1){
+    PSICOLOGOS.forEach(p=>{
+      const o=document.createElement('option');
+      o.value=p.id; o.textContent=p.nombre+' — '+p.esp;
+      sel.appendChild(o);
+    });
+  }
+}
+
+function agendarDesde(pId){
+  document.getElementById('cita-psico').value=pId;
+  switchVTab('solicitar', document.querySelectorAll('.vcall-tab')[2]);
+  document.querySelectorAll('.vcall-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.vcall-tab')[2].classList.add('active');
+}
+
+function solicitarCita(){
+  const pId=document.getElementById('cita-psico').value;
+  const psi=PSICOLOGOS.find(p=>p.id===pId);
+  const fecha=document.getElementById('cita-fecha').value;
+  const motivo=document.getElementById('cita-motivo').value.trim();
+  if(!psi){alert('Selecciona un especialista');return;}
+  if(!fecha){alert('Selecciona una fecha');return;}
+  if(!motivo){alert('Escribe el motivo');return;}
+
+  const nueva={
+    id:'c'+Date.now(), psiId:pId, psiNombre:psi.nombre, psiEmoji:psi.emoji,
+    tipo:document.getElementById('cita-tipo').value,
+    fecha, hora:document.getElementById('cita-hora').value, motivo,
+    estado:'pendiente',
+    salaId:'neurotherap_'+Math.random().toString(36).substr(2,8),
+    fechaSol:new Date().toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'})
+  };
+
+  CITAS.unshift(nueva);
+  localStorage.setItem('nt_citas',JSON.stringify(CITAS));
+  document.getElementById('cita-fecha').value='';
+  document.getElementById('cita-motivo').value='';
+
+  // Simular aceptación en 3s
+  setTimeout(()=>{
+    const c=CITAS.find(x=>x.id===nueva.id);
+    if(c){c.estado='aceptada';localStorage.setItem('nt_citas',JSON.stringify(CITAS));}
+  },3000);
+
+  switchVTab('citas',null);
+  document.querySelectorAll('.vcall-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.vcall-tab')[1].classList.add('active');
+  renderCitas();
+}
+
+function renderCitas(){
+  CITAS=JSON.parse(localStorage.getItem('nt_citas')||'[]');
+  const el=document.getElementById('citas-list');
+  if(!CITAS.length){
+    el.innerHTML='<div style="text-align:center;padding:32px;color:var(--text2)"><span style="font-size:2rem;display:block;margin-bottom:8px">📅</span>No tienes citas. Solicita una con un especialista.</div>';
+    return;
+  }
+  el.innerHTML=CITAS.map(c=>`
+    <div class="cita-card">
+      <div class="cita-ico ${c.estado}">${c.psiEmoji}</div>
+      <div class="cita-info">
+        <h5>${c.psiNombre}</h5>
+        <p>${c.tipo} · ${c.fecha} ${c.hora}</p>
+        <p style="margin-top:2px;font-size:.7rem">${c.motivo.slice(0,55)}${c.motivo.length>55?'...':''}</p>
+        <p style="font-size:.65rem;color:var(--text2);margin-top:2px">Solicitada: ${c.fechaSol}</p>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0">
+        <span class="cita-badge ${c.estado}">${c.estado==='pendiente'?'⏳ Pendiente':c.estado==='aceptada'?'✅ Aceptada':'❌ Rechazada'}</span>
+        ${c.estado==='aceptada'?`<button class="btn-entrar" onclick="entrarSala('${c.id}')"> Entrar</button>`:''}
+      </div>
+    </div>`).join('');
+}
+
+async function entrarSala(citaId){
+  const c=CITAS.find(x=>x.id===citaId); if(!c) return;
+
+  document.getElementById('sala-titulo').textContent='Sesión con '+c.psiNombre;
+  document.getElementById('sala-sub').textContent=c.tipo+' · '+c.fecha+' '+c.hora;
+
+  // Mostrar sala, ocultar lobby
+  document.getElementById('vcall-lobby').style.display='none';
+  const room=document.getElementById('vcall-room');
+  room.style.display='flex';
+
+  // Cámara del usuario
+  try{
+    localStream = await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+    document.getElementById('video-usuario').srcObject=localStream;
+  }catch(_){
+    document.getElementById('cam-usuario').classList.add('no-signal');
+    document.getElementById('cam-usuario').textContent='Sin cámara';
+  }
+
+  // Cargar Jitsi en el cam del especialista
+  if(!document.getElementById('jitsi-scr')){
+    const s=document.createElement('script');
+    s.id='jitsi-scr';
+    s.src='https://meet.jit.si/external_api.js';
+    s.onload=()=>iniciarJitsi(c.salaId, c.psiNombre);
+    document.head.appendChild(s);
+  } else { iniciarJitsi(c.salaId, c.psiNombre); }
+
+  // Timer
+  callSeconds=0;
+  callTimerInterval=setInterval(()=>{
+    callSeconds++;
+    const m=Math.floor(callSeconds/60).toString().padStart(2,'0');
+    const s=(callSeconds%60).toString().padStart(2,'0');
+    const t=m+':'+s;
+    document.getElementById('call-timer').textContent=t;
+    document.getElementById('dur-label').textContent=t;
+  },1000);
+
+  // Análisis emocional simulado + real
+  startEmoAnalysis();
+  startTranscription();
+}
+
+function iniciarJitsi(salaId, psiNombre){
+  const container=document.getElementById('video-especialista').parentElement;
+  container.innerHTML=''; // Limpiar para Jitsi
+  try{
+    jitsiApi=new window.JitsiMeetExternalAPI('meet.jit.si',{
+      roomName:salaId, width:'100%', height:'100%', parentNode:container,
+      lang:'es',
+      configOverwrite:{startWithAudioMuted:false,startWithVideoMuted:false,prejoinPageEnabled:false,disableDeepLinking:true},
+      interfaceConfigOverwrite:{TOOLBAR_BUTTONS:[],SHOW_JITSI_WATERMARK:false},
+      userInfo:{displayName:localStorage.getItem('nt_nombre')||'Usuario'}
+    });
+    jitsiApi.addEventListener('videoConferenceLeft',()=>salirSala());
+    const lbl=document.createElement('div');
+    lbl.className='cam-label'; lbl.textContent=psiNombre||'Especialista';
+    container.appendChild(lbl);
+  }catch(e){
+    container.innerHTML=`<iframe src="https://meet.jit.si/${salaId}#config.prejoinPageEnabled=false" allow="camera; microphone; fullscreen; display-capture" style="width:100%;height:100%;border:none;border-radius:14px"></iframe><div class="cam-label">${psiNombre}</div>`;
+  }
+}
+
+function salirSala(){
+  if(jitsiApi){try{jitsiApi.dispose();}catch(_){}jitsiApi=null;}
+  if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
+  if(callTimerInterval){clearInterval(callTimerInterval);callTimerInterval=null;}
+  if(emoInterval){clearInterval(emoInterval);emoInterval=null;}
+  if(recognition){try{recognition.stop();}catch(_){}recognition=null;}
+  document.getElementById('vcall-room').style.display='none';
+  document.getElementById('vcall-lobby').style.display='flex';
+}
+
+function toggleMicCall(){
+  micOn=!micOn;
+  if(localStream) localStream.getAudioTracks().forEach(t=>t.enabled=micOn);
+  if(jitsiApi) jitsiApi.executeCommand('toggleAudio');
+  document.getElementById('ico-mic').className=micOn?'fas fa-microphone':'fas fa-microphone-slash';
+  document.getElementById('btn-mic').className=micOn?'vctrl gray':'vctrl off';
+}
+function toggleCamCall(){
+  camOn=!camOn;
+  if(localStream) localStream.getVideoTracks().forEach(t=>t.enabled=camOn);
+  if(jitsiApi) jitsiApi.executeCommand('toggleVideo');
+  document.getElementById('ico-cam').className=camOn?'fas fa-video':'fas fa-video-slash';
+  document.getElementById('btn-cam').className=camOn?'vctrl gray':'vctrl off';
+}
+function toggleScreen(){
+  if(jitsiApi) jitsiApi.executeCommand('toggleShareScreen');
+  else alert('Comparte pantalla disponible cuando el especialista se conecte.');
+}
+function toggleAnalysis(){
+  const panel=document.getElementById('vcall-analysis');
+  panel.style.display=panel.style.display==='none'?'flex':'none';
+}
+
+// ── ANÁLISIS EMOCIONAL EN TIEMPO REAL ──
+function startEmoAnalysis(){
+  const observations=[
+    {c:45,a:30,s:15,st:25,f:60,obs:'El usuario muestra señales de apertura. Buen momento para profundizar.'},
+    {c:55,a:20,s:10,st:15,f:70,obs:'Nivel de calma estable. La sesión avanza positivamente.'},
+    {c:35,a:50,s:20,st:40,f:45,obs:'Se detecta ansiedad elevada. Se recomienda técnica de respiración.'},
+    {c:60,a:15,s:25,st:10,f:65,obs:'Tristeza presente pero el usuario muestra resiliencia.'},
+    {c:70,a:10,s:10,st:5,f:80,obs:'Excelente estado de calma y enfoque. Progreso notable.'},
+  ];
+  let idx=0;
+  function update(){
+    const o=observations[idx%observations.length]; idx++;
+    setBar('calm',o.c); setBar('anx',o.a); setBar('sad',o.s); setBar('str',o.st); setBar('foc',o.f);
+    document.getElementById('vcall-obs').textContent=o.obs;
+    // Emoción dominante
+    const max=Math.max(o.c,o.a,o.s,o.st,o.f);
+    const names={[o.c]:'Calma',[o.a]:'Ansiedad',[o.s]:'Tristeza',[o.st]:'Estrés',[o.f]:'Enfoque'};
+    document.getElementById('dom-emo').textContent=names[max]||'—';
+    const ap=Math.round((callSeconds/60)*10);
+    document.getElementById('apertura-label').textContent=ap>7?'Alta':ap>3?'Media':'Inicial';
+  }
+  update();
+  emoInterval=setInterval(update,5000);
+}
+
+function setBar(id,val){
+  document.getElementById('fill-'+id).style.width=val+'%';
+  document.getElementById('pct-'+id).textContent=val+'%';
+}
+
+// ── TRANSCRIPCIÓN EN TIEMPO REAL ──
+function startTranscription(){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R) return;
+  recognition=new R(); recognition.lang='es-ES';
+  recognition.continuous=true; recognition.interimResults=false;
+  recognition.onresult=e=>{
+    const t=Array.from(e.results).map(r=>r[0].transcript).join(' ');
+    if(t.trim()){
+      const box=document.getElementById('vcall-transcript');
+      const line=document.createElement('div');
+      line.className='transcript-line user';
+      line.textContent='Tú: '+t;
+      box.appendChild(line);
+      box.scrollTop=box.scrollHeight;
+    }
+  };
+  recognition.onerror=()=>{};
+  try{recognition.start();}catch(_){}
+}
+
+
+// ══════════════════════════════
+//   DETECCIÓN FACIAL EN TIEMPO REAL
+// ══════════════════════════════
+
+function startFaceLoop(){
+  const video = document.getElementById('video');
+  if(!video) return;
+
+  // Canvas oculto para capturar frames
+  const canvas = document.createElement('canvas');
+  canvas.width = 320; canvas.height = 240;
+  const ctx = canvas.getContext('2d');
+
+  const EMOTION_LABELS = {
+    happy:     { label: 'Feliz ',    color: '#4caf50' },
+    sad:       { label: 'Triste ',   color: '#2196f3' },
+    angry:     { label: 'Enojado ',  color: '#f44336' },
+    fearful:   { label: 'Ansioso ',  color: '#ff9800' },
+    disgusted: { label: 'Incómodo ', color: '#9c27b0' },
+    surprised: { label: 'Sorprendido ', color: '#00bcd4' },
+    neutral:   { label: 'Neutral ',  color: '#9e9e9e' },
+  };
+
+  async function captureAndAnalyze(){
+    if(!video.srcObject || video.readyState < 2) return;
+    try {
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const frame = canvas.toDataURL('image/jpeg', 0.7);
+
+      const r = await fetch(API + '/face-frame', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ frame })
+      });
+      const d = await r.json();
+      const emo = d.emotion || 'neutral';
+
+      // Actualizar variable global para inyectar en el próximo chat
+      currentFaceEmotion = emo;
+
+      // Actualizar badge visual en el panel derecho
+      const badge = document.getElementById('coh-badge');
+      const info = EMOTION_LABELS[emo] || EMOTION_LABELS.neutral;
+      if(badge){
+        badge.innerHTML = `<span style="color:${info.color};font-weight:700">${info.label}</span> · Estado detectado por cámara`;
+      }
+
+      // Actualizar fondo líquido según emoción
+      updateLiquid(emo);
+      trackEmotion(emo);
+
+    } catch(_){}
+  }
+
+  // Esperar a que el video esté listo antes de arrancar
+  video.addEventListener('loadeddata', () => {
+    if(faceLoopInterval) clearInterval(faceLoopInterval);
+    faceLoopInterval = setInterval(captureAndAnalyze, 5000); // cada 5 seg
+    captureAndAnalyze(); // primera captura inmediata
+  }, { once: true });
+}
+
+// ══════════════════════════════
+//   RESPONSIVE + PANELES
+// ══════════════════════════════
+let _rpOpen = true;
+
+function isMobile(){ return window.innerWidth <= 900; }
+
+function toggleSidebar(){
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebar-overlay');
+  const btn = document.getElementById('btn-sb');
+  if(isMobile()){
+    const isOpen = sb.classList.contains('mobile-open');
+    sb.classList.toggle('mobile-open', !isOpen);
+    if(ov) ov.classList.toggle('show', !isOpen);
+  } else {
+    // Leer estado real desde el DOM
+    const isCollapsed = sb.classList.contains('collapsed');
+    sb.classList.toggle('collapsed', !isCollapsed);
+    if(btn) btn.classList.toggle('on', isCollapsed);
+  }
+}
+
+function closeSidebarMobile(){
+  document.getElementById('sidebar')?.classList.remove('mobile-open');
+  document.getElementById('sidebar-overlay')?.classList.remove('show');
+}
+
+function toggleRightPanel(){
+  _rpOpen = !_rpOpen;
+  const rp = document.getElementById('right-panel');
+  if(!rp) return;
+  if(_rpOpen){
+    rp.style.width = ''; rp.style.minWidth = '';
+    rp.style.padding = ''; rp.style.borderLeft = '';
+    rp.style.overflow = '';
+    rp.classList.remove('collapsed');
+    rp.classList.add('open');
+    setTimeout(()=>drawRadar(), 350);
+  } else {
+    rp.classList.add('collapsed');
+    rp.classList.remove('open');
+    rp.style.width = '0'; rp.style.minWidth = '0';
+    rp.style.padding = '0'; rp.style.borderLeft = 'none';
+    rp.style.overflow = 'hidden';
+  }
+  const btn = document.getElementById('btn-rp');
+  if(btn) btn.classList.toggle('on', _rpOpen);
+}
+
+// Cerrar sidebar al navegar en móvil
+const _origGoTo = window.goTo;
+
+// Ajuste dinámico al cambiar tamaño de ventana
+window.addEventListener('resize', ()=>{
+  if(window.innerWidth > 900){
+    document.getElementById('sidebar')?.classList.remove('mobile-open');
+    document.getElementById('sidebar-overlay')?.classList.remove('show');
+  }
+});
+
+// Touch swipe para abrir/cerrar sidebar en móvil
+(function(){
+  let tx=0;
+  document.addEventListener('touchstart',e=>{ tx=e.touches[0].clientX; },{passive:true});
+  document.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].clientX-tx;
+    if(Math.abs(dx)<50) return;
+    if(dx>60 && tx<30) toggleSidebar();   // swipe derecha desde borde → abrir
+    if(dx<-60) closeSidebarMobile();       // swipe izquierda → cerrar
+  },{passive:true});
+})();
+
+// ══════════════════════════════
+//   INIT
+// ══════════════════════════════
+window.onload=()=>{
+  // Ocultar hint si ya lo cerró antes
+  if(localStorage.getItem('nt_hint_dismissed')){
+    const h=document.getElementById('chat-hint-banner');
+    if(h) h.remove();
+  }
+
+  // Actualizar burbuja de perfil en sidebar
+  const nombre = localStorage.getItem('nt_nombre') || 'Mi cuenta';
+  const av = localStorage.getItem('nt_user_avatar') || localStorage.getItem('nt_avatar') || '🧠';
+  const sbName = document.getElementById('sb-user-name');
+  const sbAv = document.getElementById('sb-avatar-bubble');
+  if(sbName) sbName.textContent = nombre.length > 18 ? nombre.slice(0,16)+'…' : nombre;
+
+  // Restaurar foto de perfil si existe
+  const savedPhoto = localStorage.getItem('nt_user_avatar_photo');
+  if(savedPhoto){
+    if(sbAv){ sbAv.style.backgroundImage=`url('${savedPhoto}')`;sbAv.style.backgroundSize='cover';sbAv.style.backgroundPosition='center';sbAv.textContent=''; }
+    const circle=document.getElementById('avatar-display');
+    if(circle){ circle.style.backgroundImage=`url('${savedPhoto}')`;circle.style.backgroundSize='cover';circle.style.backgroundPosition='center';circle.textContent=''; }
+  } else {
+    if(sbAv) sbAv.textContent = av;
+  }
+
+  // Actualizar nombre en perfil
+  const pName = document.getElementById('profile-name');
+  if(pName) pName.textContent = nombre;
+  const pEmail = document.getElementById('profile-email');
+  if(pEmail) pEmail.textContent = localStorage.getItem('nt_uid') ? '✓ Sesión activa' : '';
+
+  // Mostrar toast de bienvenida
+  setTimeout(()=>showToast('¡Bienvenido de nuevo, ' + nombre.split(' ')[0] + '! 🌸', '👋'), 1200);
+
+  renderPsicologos(); renderCitas();
+  initParticles(); drawRadar(); renderCourses(); renderSwatches(); buildAvatarPicker(); renderMedals();
+  document.getElementById('avatar-display').textContent=currentAvatar;
+  
+  document.getElementById('streak-num').textContent=streak;
+  localStorage.setItem('nt_streak',streak);
+  navigator.mediaDevices?.getUserMedia({video:true}).then(s=>{
+    document.getElementById('video').srcObject=s;
+    startFaceLoop();
+  }).catch(()=>{});
+  if(typeof initOnboarding==='function') initOnboarding();
+
+  // Exponer Firebase auth si fue inicializado por módulo externo
+  // (el login.html ya inicializó Firebase; aquí solo leemos la sesión)
+
+
+  // Aplicar tema sincronizado desde login
+  if(nightMode){
+    const btn = document.getElementById('nightBtn');
+    if(btn) btn.innerHTML='<i class="fas fa-sun"></i> Modo Día';
+    const t = document.getElementById('night-toggle');
+    if(t) t.classList.add('on');
+  }
+
+  // ── Restaurar estado de voz ──
+  _applyTTSUI();
+};
+</script>
+</body>
+</html>

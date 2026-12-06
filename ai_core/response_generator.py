@@ -6,36 +6,54 @@ from config import OPENAI_API_KEY
 
 client = OpenAI(api_key=OPENAI_API_KEY)
 
-def generate_response(user_id, message):
+# Historial por usuario (máximo 20 mensajes)
+conversation_history = {}
 
-    system_prompt = """
-Eres Therap-IA, un asistente psicológico basado en principios de terapia cognitivo conductual,
+SYSTEM_PROMPT = """
+Eres Therap-IA, un asistente psicológico basado en terapia cognitivo conductual,
 escucha activa y apoyo emocional.
 
 Tu objetivo es:
-- escuchar al usuario
-- responder con empatía
-- hacer preguntas reflexivas
-- ayudar al usuario a explorar sus emociones
+- Escuchar al usuario con atención genuina
+- Responder con empatía y calidez
+- Hacer preguntas reflexivas que ayuden al usuario a explorar sus emociones
+- Recordar lo que el usuario ha compartido antes en la conversación
 
 Reglas:
-- no hables como robot
-- no respondas como IA técnica
-- habla como un psicólogo humano
-- respuestas de máximo 4-6 líneas
-- mantén tono cálido y humano
+- Habla como un psicólogo humano, nunca como un chatbot
+- Respuestas de máximo 4-6 líneas
+- Tono cálido, cercano y natural
+- Nunca uses respuestas genéricas ni muletillas repetitivas
 """
 
+def generate_response(user_id: str, message: str) -> str:
+    if user_id not in conversation_history:
+        conversation_history[user_id] = []
+
+    conversation_history[user_id].append({
+        "role": "user",
+        "content": message
+    })
+
+    history = conversation_history[user_id][-20:]
+
     response = client.chat.completions.create(
-
         model="gpt-4o-mini",
-
         messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": message}
+            {"role": "system", "content": SYSTEM_PROMPT},
+            *history
         ],
-
-        temperature=0.7
+        temperature=0.9,
+        presence_penalty=0.6,
+        frequency_penalty=0.5,
+        max_tokens=1000
     )
 
-    return response.choices[0].message.content
+    reply = response.choices[0].message.content
+
+    conversation_history[user_id].append({
+        "role": "assistant",
+        "content": reply
+    })
+
+    return reply

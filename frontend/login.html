@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neuro-Therap Pro | Acceso</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* ══════════════════════════════════════
+           VARIABLES DE COLOR Y TEMAS
+        ══════════════════════════════════════ */
+        :root {
+            --pp: #7414b0;
+            --ap: #dd85ed;
+            --text: #2d104d;
+            --text2: #6b5b85;
+            --bg: #fdfaff;
+            --form-bg: #ffffff;
+            --input-bg: #f9f9fc;
+            --input-border: #f0f0f5;
+            --g1: #c9b4f0; --g2: #b4c8f0; --g3: #f0b4d8;
+            --shadow: rgba(116, 20, 176, 0.2);
+            --transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Variables Modo Noche */
+        body.night {
+            --bg: #0f0f1a;
+            --form-bg: #161625;
+            --text: #e1bee7;
+            --text2: #b39ddb;
+            --input-bg: #1f1f35;
+            --input-border: #311b92;
+            --g1: #1a0b2e; --g2: #2d1b4d; --g3: #12061f;
+            --shadow: rgba(0, 0, 0, 0.5);
+        }
+
+        * { box-sizing: border-box; }
+        
+        body, html { 
+            height: 100%; margin: 0; 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            background: var(--bg); 
+            color: var(--text); 
+            overflow-x: hidden;
+            transition: background var(--transition), color var(--transition);
+        }
+
+        /* ════ BOTÓN MODO NOCHE ════ */
+        .theme-toggle {
+            position: fixed; top: 25px; right: 25px;
+            width: 50px; height: 50px; border-radius: 50%;
+            background: var(--pp); color: white;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; z-index: 1000; border: none;
+            box-shadow: 0 8px 20px var(--shadow);
+            transition: transform 0.3s ease, background 0.3s;
+            font-size: 1.2rem;
+        }
+        .theme-toggle:hover { transform: scale(1.1) rotate(15deg); }
+
+        /* ════ CONTENEDOR PRINCIPAL ════ */
+        .split-container { display: flex; min-height: 100vh; width: 100%; }
+
+        /* LADO VISUAL (IZQUIERDA) */
+        .visual-side {
+            flex: 1.3; position: relative;
+            background: linear-gradient(135deg, var(--g1), var(--g2), var(--g3));
+            background-size: 400% 400%;
+            animation: liqFlow 15s ease infinite;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 60px; color: white; text-align: center;
+            transition: background var(--transition);
+        }
+        @keyframes liqFlow { 0%{background-position:0 50%} 50%{background-position:100% 50%} 100%{background-position:0 50%} }
+        
+        .visual-side::before { 
+            content: ''; position: absolute; inset: 0; 
+            background: rgba(0, 0, 0, 0.05); z-index: 1;
+        }
+
+        .visual-content { position: relative; z-index: 2; max-width: 500px; }
+        .logo-large { 
+            width: 500px; margin-bottom: 30px; 
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.2)); 
+        }
+        .visual-side h1 { font-size: 3.2rem; margin: 0; font-weight: 800; letter-spacing: -1.5px; line-height: 1.1; }
+        .visual-side p { font-size: 1.25rem; opacity: 0.9; margin-top: 20px; font-weight: 300; line-height: 1.6; }
+
+        /* LADO FORMULARIO (DERECHA) */
+        .form-side {
+            flex: 1; background: var(--form-bg);
+            display: flex; flex-direction: column; justify-content: center;
+            padding: 80px 60px; position: relative;
+            transition: background var(--transition);
+        }
+        .form-content { width: 100%; max-width: 420px; margin: 0 auto; }
+        .form-content h2 { font-size: 2.2rem; margin: 0 0 10px; color: var(--pp); font-weight: 800; }
+        .form-content p { color: var(--text2); margin-bottom: 45px; font-size: 1.05rem; }
+
+        /* Estilo de Inputs */
+        .input-group { position: relative; margin-bottom: 25px; }
+        .input-group i { 
+            position: absolute; left: 18px; top: 18px; 
+            color: var(--pp); opacity: 0.6; font-size: 1.1rem;
+        }
+        .input-group input {
+            width: 100%; padding: 18px 18px 18px 52px;
+            border: 2px solid var(--input-border); border-radius: 18px;
+            font-size: 1rem; outline: none; background: var(--input-bg);
+            color: var(--text); transition: all 0.3s;
+        }
+        .input-group input:focus { 
+            border-color: var(--pp); 
+            background: var(--form-bg);
+            box-shadow: 0 10px 25px rgba(116, 20, 176, 0.08);
+        }
+
+        /* Botones Pro */
+        .btn-main {
+            width: 100%; padding: 18px; border-radius: 18px; border: none;
+            font-size: 1rem; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+            margin-bottom: 15px; transition: all 0.3s;
+        }
+        .btn-primary { 
+            background: var(--pp); color: white; 
+            box-shadow: 0 10px 25px var(--shadow); 
+        }
+        .btn-primary:hover { transform: translateY(-3px); filter: brightness(1.15); box-shadow: 0 15px 30px var(--shadow); }
+        
+        .btn-outline { 
+            background: transparent; color: var(--pp); 
+            border: 2px solid var(--pp); 
+        }
+        .btn-outline:hover { background: rgba(116, 20, 176, 0.08); transform: translateY(-2px); }
+
+        .footer-links { text-align: center; margin-top: 35px; font-size: 0.95rem; color: var(--text2); }
+        .footer-links a { color: var(--pp); font-weight: 700; text-decoration: none; margin-left: 5px; }
+        .footer-links a:hover { text-decoration: underline; }
+
+
+        /* ════ MENSAJE DE ERROR ════ */
+        .error-msg {
+            display: none; padding: 14px 18px; border-radius: 14px;
+            background: #fff0f0; border: 1.5px solid #ff5252;
+            color: #c62828; font-size: .88rem; margin-bottom: 18px;
+            align-items: center; gap: 10px; animation: shake .4s ease;
+        }
+        .error-msg.show { display: flex; }
+        @keyframes shake {
+            0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)}
+        }
+        .btn-main:disabled { opacity: .6; cursor: not-allowed; transform: none !important; }
+        .btn-main .spinner {
+            width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.4);
+            border-top-color: #fff; border-radius: 50%;
+            animation: spin .7s linear infinite; display: none;
+        }
+        .btn-main.loading .spinner { display: block; }
+        .btn-main.loading .btn-icon { display: none; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ════ RESPONSIVIDAD TOTAL ════ */
+        @media (max-width: 1100px) {
+            .visual-side h1 { font-size: 2.5rem; }
+            .form-side { padding: 40px; }
+        }
+
+        @media (max-width: 850px) {
+            .split-container { flex-direction: column; }
+            .visual-side { flex: none; height: 35vh; padding: 30px; }
+            .visual-side h1 { font-size: 2rem; }
+            .visual-side p { display: none; }
+            .logo-large { width: 80px; margin-bottom: 15px; }
+            .form-side { 
+                flex: 1; border-radius: 35px 35px 0 0; 
+                margin-top: -40px; padding: 50px 30px; 
+                z-index: 10;
+            }
+            .theme-toggle { top: 20px; right: 20px; width: 45px; height: 45px; }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" title="Cambiar modo">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <div class="split-container">
+        <div class="visual-side">
+            <div class="visual-content">
+                <img src="frontend/TIA.png" alt="Logo" class="logo-large" style="width:320px;height:auto;">
+                <h1>Piensa, Siente, Se diferente.</h1>
+                <p>La inteligencia artificial diseñada para acompañar tu bienestar emocional, paso a paso.</p>
+            </div>
+        </div>
+
+        <div class="form-side">
+            <div class="form-content">
+                <h2>Bienvenido</h2>
+                <p>Inicia sesión para continuar tu proceso con Therap-IA.</p>
+
+                <div class="error-msg" id="error-msg"><i class="fas fa-exclamation-circle"></i><span id="error-txt"></span></div>
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="email" placeholder="Correo Electrónico" autocomplete="email">
+                </div>
+
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" placeholder="Contraseña">
+                </div>
+
+                <button class="btn-main btn-primary" id="btn-cliente" onclick="loginUser('cliente')">
+                    <i class="fas fa-brain"></i> Acceso Paciente
+                </button>
+
+                <button class="btn-main btn-outline" id="btn-espec" onclick="loginUser('especialista')">
+                    <i class="fas fa-user-md"></i> Acceso Especialista
+                </button>
+
+                <div class="footer-links">
+                    ¿No tienes una cuenta? <a href="/registro">Regístrate ahora</a>
+                    <br><br>
+                    <a href="https://www.instagram.com/Therap-IA" target="_blank" style="opacity: 0.6; font-size: 0.8rem;">
+                        <i class="fab fa-instagram"></i> @Therap-IA
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAghTs4AzMmngpKF5ppe-3dgQWttU4-lbc",
+            authDomain: "therapia-6dfdc.firebaseapp.com",
+            projectId: "therapia-6dfdc",
+            storageBucket: "therapia-6dfdc.firebasestorage.app",
+            messagingSenderId: "84812514267",
+            appId: "1:84812514267:web:ed161634689dc2bf8a5dfe",
+            measurementId: "G-YP05S9RBPW"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        window.loginUser = async (perfilIntentado) => {
+            const btnId = perfilIntentado === 'cliente' ? 'btn-cliente' : 'btn-especialista';
+            setLoading('btn-cliente', false);
+            setLoading('btn-especialista', false);
+            setLoading(btnId, true);
+
+            const email = document.getElementById('email').value.trim();
+            const pass  = document.getElementById('password').value;
+
+            if (!email || !pass) {
+                showError("Por favor, completa todos los campos.");
+                setLoading(btnId, false);
+                return;
+            }
+
+            try {
+                const userCredential = await signInWithEmailAndPassword(auth, email, pass);
+                const uid = userCredential.user.uid;
+                const docSnap = await getDoc(doc(db, "usuarios", uid));
+
+                if (docSnap.exists()) {
+                    const datosUsuario = docSnap.data();
+
+                    if (perfilIntentado === 'especialista' && datosUsuario.rol !== 'especialista') {
+                        showError("Acceso denegado: Tu perfil no es de Especialista.");
+                        await signOut(auth);
+                        setLoading(btnId, false);
+                        return;
+                    }
+
+                    // Guardar datos de sesión
+                    localStorage.setItem('nt_uid', uid);
+                    localStorage.setItem('nt_nombre', datosUsuario.nombre || email.split('@')[0]);
+                    localStorage.setItem('nt_rol', datosUsuario.rol || 'cliente');
+
+                    // Redirigir según rol
+                    if (perfilIntentado === 'especialista') {
+                        window.location.href = '/frontend/especialistas.html';
+                    } else {
+                        window.location.href = '/app';   // ← GET /app → index.html ✅
+                    }
+                } else {
+                    showError("No se encontró perfil en la base de datos. Contáctanos.");
+                    await signOut(auth);
+                    setLoading(btnId, false);
+                }
+            } catch (error) {
+                console.error(error);
+                let msg = "Error al iniciar sesión.";
+                if (error.code === 'auth/user-not-found')       msg = "No existe una cuenta con ese correo.";
+                else if (error.code === 'auth/wrong-password')   msg = "Contraseña incorrecta.";
+                else if (error.code === 'auth/invalid-email')    msg = "Correo inválido.";
+                else if (error.code === 'auth/too-many-requests')msg = "Demasiados intentos. Espera un momento.";
+                else if (error.code === 'auth/network-request-failed') msg = "Sin conexión. Verifica tu internet.";
+                else if (error.code === 'auth/invalid-credential')     msg = "Correo o contraseña incorrectos.";
+                showError(msg);
+                setLoading('btn-cliente', false);
+                setLoading('btn-espec', false);
+            }
+        };
+    </script>
+
+    <script>
+        // Lógica de Tema (Noche/Día)
+        function showError(msg) {
+            const el = document.getElementById('error-msg');
+            document.getElementById('error-txt').textContent = msg;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 5000);
+        }
+        
+        function setLoading(btnId, loading) {
+            const btn = document.getElementById(btnId);
+            if (!btn) return;
+            btn.disabled = loading;
+            btn.classList.toggle('loading', loading);
+        }
+
+        // Enter para login
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('password')?.addEventListener('keypress', e => {
+                if (e.key === 'Enter') loginUser('cliente');
+            });
+        });
+
+        function toggleTheme() {
+            const body = document.body;
+            const btn = document.getElementById('themeBtn');
+            const isNight = body.classList.toggle('night');
+            
+            btn.innerHTML = isNight ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+            localStorage.setItem('neuro_theme', isNight ? 'night' : 'light');
+        }
+
+        // Cargar tema guardado
+        window.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('neuro_theme') === 'night') {
+                document.body.classList.add('night');
+                document.getElementById('themeBtn').innerHTML = '<i class="fas fa-sun"></i>';
+            }
+        });
+    </script>
+</body>
+</html>

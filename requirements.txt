@@ -11,3 +11,5 @@ opencv-python
 mediapipe
 python-jose
 passlib
+elevenlabs>=1.50.0
+

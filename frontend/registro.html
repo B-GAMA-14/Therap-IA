@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Therap-IA | Registro</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+
+        /* ══════════════════════════════════════
+           VARIABLES
+        ══════════════════════════════════════ */
+
+        :root {
+            --pp: #7414b0;
+            --ap: #dd85ed;
+            --text: #2d104d;
+            --text2: #000000;
+            --bg: #ffffff;
+            --form-bg: #ffffff;
+            --input-bg: #f9f9fc;
+            --input-border: #f0f0f5;
+            --g1: #c9b4f0;
+            --g2: #b4c8f0;
+            --g3: #f0b4d8;
+            --shadow: rgba(116, 20, 176, 0.2);
+            --transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body.night {
+            --bg: #0f0f1a;
+            --form-bg: #161625;
+            --text: #e1bee7;
+            --text2: #b39ddb;
+            --input-bg: #1f1f35;
+            --input-border: #311b92;
+            --g1: #1a0b2e;
+            --g2: #2d1b4d;
+            --g3: #12061f;
+            --shadow: rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body,
+        html {
+            height: 100%;
+            margin: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            transition: background var(--transition), color var(--transition);
+        }
+
+        /* ════ BOTÓN TEMA ════ */
+
+        .theme-toggle {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--pp);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            border: none;
+            box-shadow: 0 8px 20px var(--shadow);
+            transition: 0.3s;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        /* ════ CONTENEDOR ════ */
+
+        .split-container {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* ════ LADO IZQUIERDO ════ */
+
+        .visual-side {
+            flex: 1;
+            position: relative;
+            background: linear-gradient(135deg, var(--g1), var(--g2), var(--g3));
+            background-size: 400% 400%;
+            animation: liqFlow 15s ease infinite;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+            color: #ffffff;
+            text-align: center;
+        }
+
+        @keyframes liqFlow {
+            0% {
+                background-position: 0 50%
+            }
+
+            50% {
+                background-position: 100% 50%
+            }
+
+            100% {
+                background-position: 0 50%
+            }
+        }
+
+        .visual-content {
+            position: relative;
+            z-index: 2;
+            max-width: 450px;
+        }
+
+        .logo-large {
+            width: 500px;
+            margin-bottom: 25px;
+            filter: drop-shadow(0 8px 15px rgba(0, 0, 0, 0.2));
+        }
+
+        .visual-side h1 {
+            font-size: 2.8rem;
+            margin: 0;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .visual-side p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-top: 20px;
+            font-weight: 300;
+        }
+
+        /* ════ FORMULARIO ════ */
+
+        .form-side {
+            flex: 1.2;
+            background: var(--form-bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px;
+            transition: background var(--transition);
+        }
+
+        .form-content {
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto;
+        }
+
+        .form-content h2 {
+            font-size: 2.2rem;
+            margin: 0 0 10px;
+            color: var(--pp);
+            font-weight: 800;
+        }
+
+        .form-content p {
+            color: var(--text2);
+            margin-bottom: 35px;
+        }
+
+        /* ════ INPUTS ════ */
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 18px;
+            top: 18px;
+            color: var(--pp);
+            opacity: 0.6;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 18px 18px 18px 52px;
+            border: 2px solid var(--input-border);
+            border-radius: 18px;
+            font-size: 1rem;
+            outline: none;
+            background: var(--input-bg);
+            color: var(--text);
+            transition: 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--pp);
+            background: var(--form-bg);
+        }
+
+        /* ════ TÉRMINOS ════ */
+
+        .terms-container {
+            margin-top: 10px;
+            margin-bottom: 20px;
+            font-size: 0.92rem;
+            color: var(--text2);
+            line-height: 1.6;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .checkbox-label input {
+            margin-top: 4px;
+            accent-color: var(--pp);
+            transform: scale(1.15);
+            cursor: pointer;
+        }
+
+        .checkbox-label a {
+            color: var(--pp);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .checkbox-label a:hover {
+            text-decoration: underline;
+        }
+
+        /* ════ BOTÓN ════ */
+
+        .btn-register {
+            width: 100%;
+            padding: 18px;
+            border-radius: 18px;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: var(--pp);
+            color: white;
+            box-shadow: 0 10px 25px var(--shadow);
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .btn-register:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.1);
+        }
+
+        /* ════ MENSAJES ════ */
+
+        .error-msg {
+            display: none;
+            padding: 14px 18px;
+            border-radius: 14px;
+            background: #fff0f0;
+            border: 1.5px solid #ff5252;
+            color: #c62828;
+            font-size: .88rem;
+            margin-bottom: 18px;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .error-msg.show {
+            display: flex;
+        }
+
+        /* ════ LINKS ════ */
+
+        .footer-links {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.95rem;
+            color: var(--text2);
+        }
+
+        .footer-links a {
+            color: var(--pp);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        /* ════ RESPONSIVE ════ */
+
+        @media (max-width: 850px) {
+
+            .split-container {
+                flex-direction: column;
+            }
+
+            .visual-side {
+                height: 25vh;
+                padding: 20px;
+            }
+
+            .visual-side p {
+                display: none;
+            }
+
+            .visual-side h1 {
+                font-size: 1.8rem;
+            }
+
+            .logo-large {
+                width: 60px;
+                margin-bottom: 10px;
+            }
+
+            .form-side {
+                border-radius: 35px 35px 0 0;
+                margin-top: -35px;
+                padding: 45px 25px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- BOTÓN TEMA -->
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <div class="split-container">
+
+        <!-- IZQUIERDA -->
+        <div class="visual-side">
+
+            <div class="visual-content">
+
+                <img src="frontend/TIA.png" alt="Logo" class="logo-large" style="width:320px;height:auto;">
+
+                <h1>Comienza tu Cambio hoy.</h1>
+
+                <p>
+                    Crea tu cuenta y descubre una nueva forma de cuidar tu salud emocional con el apoyo de nuestra IA.
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- DERECHA -->
+        <div class="form-side">
+
+            <div class="form-content">
+
+                <h2>Crear Cuenta</h2>
+
+                <p>
+                    Completa tus datos para unirte a Therap-IA.
+                </p>
+
+                <!-- ERROR -->
+                <div class="error-msg" id="error-msg">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span id="error-txt"></span>
+                </div>
+
+                <!-- NOMBRE -->
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="nombre" placeholder="Nombre Completo">
+                </div>
+
+                <!-- EMAIL -->
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="email" placeholder="Correo Electrónico">
+                </div>
+
+                <!-- PASSWORD -->
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" placeholder="Contraseña">
+                </div>
+
+                <!-- TÉRMINOS -->
+                <div class="terms-container">
+
+                    <label class="checkbox-label">
+
+                        <input type="checkbox" id="acceptTerms">
+
+                        <span>
+                            Al crear una cuenta aceptas nuestros
+                            <a href="frontend/terminos.html" target="_blank">
+                                Términos y Condiciones
+                            </a>
+                            y el
+                            <a href="privacidad.html" target="_blank">
+                                Aviso de Privacidad
+                            </a>.
+                        </span>
+
+                    </label>
+
+                </div>
+
+                <!-- BOTÓN -->
+                <button class="btn-register" onclick="registrarUsuario()">
+                    <i class="fas fa-user-plus"></i>
+                    Registrarme Ahora
+                </button>
+
+                <!-- LOGIN -->
+                <div class="footer-links">
+                    ¿Ya tienes una cuenta?
+                    <a href="/">Inicia sesión</a>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FIREBASE -->
+    <script type="module">
+
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+
+        import {
+            getAuth,
+            createUserWithEmailAndPassword
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+        import {
+            getFirestore,
+            doc,
+            setDoc
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAghTs4AzMmngpKF5ppe-3dgQWttU4-lbc",
+            authDomain: "therapia-6dfdc.firebaseapp.com",
+            projectId: "therapia-6dfdc",
+            storageBucket: "therapia-6dfdc.firebasestorage.app",
+            messagingSenderId: "84812514267",
+            appId: "1:84812514267:web:ed161634689dc2bf8a5dfe"
+        };
+
+        const app = initializeApp(firebaseConfig);
+
+        const auth = getAuth(app);
+
+        const db = getFirestore(app);
+
+        // REGISTRO
+        window.registrarUsuario = async () => {
+
+            const nombre = document.getElementById('nombre').value;
+
+            const email = document.getElementById('email').value;
+
+            const pass = document.getElementById('password').value;
+
+            const termsAccepted =
+                document.getElementById('acceptTerms').checked;
+
+            // VALIDACIONES
+
+            if (!nombre || !email || !pass) {
+
+                showError("Por favor, llena todos los campos.");
+
+                return;
+            }
+
+            if (!termsAccepted) {
+
+                showError("Debes aceptar los Términos y Condiciones.");
+
+                return;
+            }
+
+            try {
+
+                const userCredential =
+                    await createUserWithEmailAndPassword(auth, email, pass);
+
+                const user = userCredential.user;
+
+                // GUARDAR EN FIRESTORE
+
+                await setDoc(doc(db, "usuarios", user.uid), {
+
+                    nombre: nombre,
+
+                    email: email,
+
+                    rol: "cliente",
+
+                    aceptoTerminos: true,
+
+                    fechaAceptacion: new Date().toISOString()
+
+                });
+
+                // LOCAL STORAGE
+
+                localStorage.setItem('nt_uid', user.uid);
+
+                localStorage.setItem('nt_nombre', nombre);
+
+                localStorage.setItem('nt_rol', 'cliente');
+
+                // REDIRECCIÓN
+
+                window.location.href = 'http://127.0.0.1:8000';
+
+            }
+
+            catch (error) {
+
+                let msg = "Error al registrar.";
+
+                if (error.code === 'auth/email-already-in-use') {
+
+                    msg = "Este correo ya tiene una cuenta.";
+                }
+
+                else if (error.code === 'auth/weak-password') {
+
+                    msg = "La contraseña debe tener al menos 6 caracteres.";
+                }
+
+                else if (error.code === 'auth/invalid-email') {
+
+                    msg = "El correo no es válido.";
+                }
+
+                else if (error.code === 'auth/network-request-failed') {
+
+                    msg = "Sin conexión a internet.";
+                }
+
+                showError(msg);
+            }
+        };
+
+    </script>
+
+    <!-- JS -->
+    <script>
+
+        function showError(msg) {
+
+            const el =
+                document.getElementById('error-msg');
+
+            document.getElementById('error-txt')
+                .textContent = msg;
+
+            el.classList.add('show');
+
+            setTimeout(() => {
+
+                el.classList.remove('show');
+
+            }, 5000);
+        }
+
+        // ENTER
+
+        document.addEventListener('DOMContentLoaded', () => {
+
+            document.getElementById('password')
+                ?.addEventListener('keypress', e => {
+
+                    if (e.key === 'Enter') {
+
+                        registrarUsuario();
+                    }
+                });
+        });
+
+        // TEMA
+
+        function toggleTheme() {
+
+            const body = document.body;
+
+            const btn =
+                document.getElementById('themeBtn');
+
+            const isNight =
+                body.classList.toggle('night');
+
+            btn.innerHTML =
+                isNight
+                    ? '<i class="fas fa-sun"></i>'
+                    : '<i class="fas fa-moon"></i>';
+
+            localStorage.setItem(
+                'neuro_theme',
+                isNight ? 'night' : 'light'
+            );
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+
+            if (
+                localStorage.getItem('neuro_theme')
+                === 'night'
+            ) {
+
+                document.body.classList.add('night');
+
+                document.getElementById('themeBtn')
+                    .innerHTML =
+                    '<i class="fas fa-sun"></i>';
+            }
+        });
+
+    </script>
+
+</body>
+</html>

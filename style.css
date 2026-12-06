@@ -1,0 +1,164 @@
+/* Configuración básica */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: sans-serif;
+    background: linear-gradient(#ffffff, #c16af4); /* O los colores que ya tienes */
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    
+    /* ESTO ES PARA PONER EL TITULO ARRIBA DE LA CAJA */
+    flex-direction: column; 
+}
+ /* Estilo para el eslogan con tonos morados claros */
+/* --- ESTILO DEL ESLOGAN CON ANIMACIÓN --- */
+.slogan-ia {
+    display: block;
+    color: #8a30d4; /* Morado medio */
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 400;
+    text-align: center;
+    margin-top: 5px;
+    margin-bottom: 30px;
+    position: relative;
+    /* Aplicamos la animación de rebote */
+    animation: rebote 3s infinite ease-in-out;
+}
+
+/* Animación de movimiento suave */
+@keyframes rebote {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+/* Para darle un buen espacio al título y sus colores */
+.main-title {
+    margin-bottom: 25px;
+    color: #fffafa; 
+    font-size: 3.0rem;
+    text-align: center;
+    font-family: 'Segoe UI', sans-serif;
+    animation: aparecer 1s ease-out, brillo-ia 3s infinite; /* Combinamos ambas */
+    color: #7414b0; /* Un morado oscuro que resalte */
+
+/*esta es para cambiar los tamaños del logo*/
+}
+.mid-image {
+    max-width: 300px;
+    height: auto;
+    display: block;
+    margin: 10px auto;
+
+}
+
+/* Caja del Login */
+.login-box {
+    width: 500px;
+    padding: 100px;
+    background: rgba(233, 188, 246, 1);
+    box-sizing: border-box;
+    box-shadow: 0 5px 30px rgba(106, 7, 140, 0.6);
+    border-radius: 20px;
+    color: #36022f;
+    text-align: center;
+}
+
+.login-box h2 {
+    margin-bottom: 50px;
+}
+
+/* Estilo de los inputs */
+.user-box {
+    position: relative;
+    margin-bottom: 50px;
+}
+
+.user-box input {
+    width: 100%;
+    padding: 10px 0;
+    font-size: 16px;
+    color: #090809;
+    border: none;
+    border-bottom: 1px solid #bd6be6;
+    outline: none;
+    background: transparent;
+}
+
+.user-box label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 10px 0;
+    pointer-events: none;
+    transition: .5s;
+}
+
+/* Animación cuando se escribe*/
+.user-box input:focus ~ label,
+.user-box input:valid ~ label {
+    top: -20px;
+    left: 0;
+    color: #340232;
+    font-size: 12px;
+}
+
+/* Botón de envío */
+.btn-submit {
+    background: #dd85ed;
+    color: #fff;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    text-transform: uppercase;
+    transition: 0.5s;
+}
+
+.btn-submit:hover {
+    background: #fff;
+    color: #fcc0fc;
+}
+
+@keyframes brillo-ia {
+    0% { text-shadow: 0 0 10px rgba(108, 5, 139, 0.3); }
+    50% { text-shadow: 0 0 25px rgba(215, 138, 237, 0.7), 0 0 10px rgba(214, 161, 213, 0.5); }
+    100% { text-shadow: 0 0 10px rgba(215, 82, 242, 0.3); }
+}
+
+/* Luego vendría lo que ya tienes de la red social */
+.social-section {
+    margin-top: 10px; 
+    padding-top: 20px;
+    border-top: 1px solid rgba(116, 20, 176, 0.1);
+    width: 100%;
+}
+
+.social-icon img {
+    width: 24px; /* Forzamos este tamaño exacto */
+    height: 24px;
+    display: inline-block; /* Ayuda a la alineación */
+    transition: 0.3s;
+}
+.social-section {
+    margin-top: 60px; /* Aumentamos el espacio significativamente */
+    padding-top: 20px;
+    border-top: 1px solid rgba(116, 20, 176, 0.1); /* Una línea muy sutil para separar */
+    width: 100%;
+}
+
+.social-section p {
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 15px; /* Espacio entre el texto y el icono */
+    letter-spacing: 1px;
+}
+
+.link-registro {
+    margin-top: 40px; /* Aquí controlas qué tan cerca quieres que esté de la línea */
+    margin-bottom: 10px; /* Espacio antes de la línea divisoria */
+}
